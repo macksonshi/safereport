@@ -33,3 +33,6 @@ See [Security](SECURITY.md), [Privacy](PRIVACY.md) and [Threat model](THREAT_MOD
 
 ## License
 Apache-2.0. See LICENSE.
+
+## Alpha workspace update
+Typed localized redactions, initial explicit address and identity-number patterns, and per-finding selection are implemented. Contextual flags are advisory; edit the proposed output manually. Changing a selection regenerates the output. Run `node tests/evaluate.mjs` for 300 repetitive synthetic direct-detection cases; see [evaluation limitations](docs/EVALUATION.md). No formal release or independent validation yet.

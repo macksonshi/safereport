@@ -42,3 +42,6 @@ The alpha development interface highlights direct and contextual findings and su
 
 ## Multilingual review and export safeguards
 Interface and analysis language are separate. Automatic and mixed modes run all three small classifiers; explicit language modes select one classifier while multilingual contextual rules remain active. Language hints are heuristic, not validated language identification. Employment, family, location and unique-role cues supplement the classifier. Before copy/download, output is reanalyzed and residual finding counts shown; users must acknowledge residual risks. Edits and decision changes reset acknowledgment. This does not prevent manual copying or guarantee anonymity. Four developer smoke checks were executed against the committed engine; browser and CI verification remain pending. Fictional data only.
+
+## Alpha refinements
+Narrow name-only duplicate suppression, decimal coordinate pairs, selected social profile URLs and handles, explicitly introduced aliases and expanded family cues. These are heuristic patterns, not comprehensive recognition; coordinates may be ordinary numbers and handles may be ambiguous. No independent validation. Export guidance and conditional generalization fields updated.

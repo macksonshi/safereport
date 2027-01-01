@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {analyze} from '../src/workflow.mjs';
+test('French report with English interface',()=>{const a=analyze("Je m'appelle Jean Exemple. Mon numéro de téléphone est +243 000 000 000. Mon adresse électronique est jean@example.invalid. Je travaille près du village. Plusieurs personnes ont été témoins d'un incident dans la région.",'en');assert.equal(a.direct.length,3);assert.equal(a.contexts.length,1);assert.equal(a.languageHint,'fr');});
+test('mixed languages',()=>{const a=analyze('I work at the clinic. Ninaishi karibu na shule. Mon frère est le maire.','en');assert.equal(a.contexts.length,3);assert.equal(a.languageHint,'mixed');});
+test('uncertain language',()=>assert.equal(analyze('xyzzy qqq','en').languageHint,'uncertain'));
+test('edited output contains identifier',()=>assert.equal(analyze('Contact demo@example.invalid.','en').direct.length,1));

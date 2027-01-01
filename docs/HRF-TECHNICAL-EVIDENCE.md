@@ -10,3 +10,17 @@ Integrated candidate: 40 JS regression tests and 7 local HTTP/security unit test
 
 ## Architecture and remaining evidence
 Same-origin loopback inference, local file-verified weights, three modes, model readiness/failure status, output recheck and acknowledgment, qualitative combined-clue warnings. The advanced mode keeps structured identifier rules; hybrid adds person heuristics and baseline contextual classifier. No fallback without explicit user selection. Reports longer than the token limit are refused. No real reports should be entered. No model weights in GitHub. Source package and native wheelhouse build path are provided; fully standalone installers, independently reviewed multilingual gold, integrated offline verification, OS-level network isolation, security audit and signed reproducible artifacts are pending. 
+
+## User-reported v0.2 verification and comparative evaluation (January 1, 2027)
+Actual browser Chromium advanced flow: 6 successful local inference requests, zero observed external application requests, zero local/session storage/IndexedDB entries and no cookies, pass. Screenshot of mixed-language fictional review shows seven direct identifiers and four contextual review findings. This is not OS isolation or independent evaluation.
+
+42 developer-authored fictional cases, exact direct span and greedy contextual overlap:
+| Mode | Direct TP/FP/FN | Direct recall | Context TP/FP/FN | Context recall |
+|---|---:|---:|---:|---:|
+| Standard | 23/0/4 | 85.2% | 12/7/13 | 48.0% |
+| Advanced | 25/5/2 | 92.6% | 15/0/10 | 60.0% |
+| Hybrid | 25/5/2 | 92.6% | 23/7/2 | 92.0% |
+Two v0.2 hybrid direct span misses (dev-02, dev-26) were adjacent fragments covering the annotated name. Exact-span metrics do not prove residual exposure. Hybrid direct precision 83.3%, F1 87.7%; contextual precision 76.7%, F1 83.6%. Developer-authored, not independent. Two 126-inference runs on macOS ARM64 Python 3.12.16 measured p50 37.72/37.66 ms, p95 39.70/38.85 ms, peak process RSS 2,034,253,824/2,034,188,288 bytes; load 650/672 ms. These are short-report benchmark measurements, not desktop or long-text latency.
+
+## v0.3 desktop candidate
+Added native Swift/AppKit launcher, ephemeral WebKit view, launcher-scoped random local endpoint and capability, parent pipe shutdown, local ad-hoc bundle builder, CI build workflow, native approved-export save and copy bridge, conservative name-fragment merge, overlapping bounded token windows, retained contextual clue detail, and span-coverage metrics. Development checks: 46 JS and 12 Python synthetic tests. macOS compile, signature verification, GUI behavior, actual model long-window smoke, benchmark re-run, network isolation and independent evaluation remain pending on the target Mac/CI. No public Developer ID/notarized or self-contained app, no model redistribution.

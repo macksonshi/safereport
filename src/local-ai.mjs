@@ -4,9 +4,11 @@ const protocol='safereport-local-v1';
 const local=()=>location.protocol==='http:' && location.hostname==='127.0.0.1';
 async function request(path, options={}){
  if(!local())throw new Error('model_unavailable');
- let response;
- try {response=await fetch(path,{...options,cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(30000)});}
- catch {throw new Error('model_unavailable');}
+ let response;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),30000);
+ const headers=new Headers(options.headers||{});
+ if(typeof window.__SAFEREPORT_DESKTOP_SESSION__==='string')headers.set('X-SafeReport-Session',window.__SAFEREPORT_DESKTOP_SESSION__);
+ try {response=await fetch(path,{...options,headers,cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});}
+ catch {throw new Error('model_unavailable');}finally{clearTimeout(timer);}
  if(!response.ok){let code;try{code=(await response.json()).error;}catch{}throw new Error(['input_limit','model_unavailable','inference_failed'].includes(code)?code:'inference_failed');}
  const data=await response.json();
  if(data.protocol!==protocol)throw new Error('model_unavailable');

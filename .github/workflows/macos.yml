@@ -1,0 +1,27 @@
+name: macOS candidate build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  macos-build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test tests/*.test.mjs
+      - run: python security/test_service.py && python security/test_windows.py && python security/test_desktop_service.py
+      - name: Compile and verify native bundle
+        run: sh distribution/macos/build.sh "$RUNNER_TEMP/safereport"
+      - name: Archive ad-hoc signed source-runtime launcher
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/safereport/SafeReport.app" "$RUNNER_TEMP/SafeReport-macOS-$(uname -m).zip"
+          shasum -a 256 "$RUNNER_TEMP"/SafeReport-macOS-*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SafeReport-macOS-candidate
+          path: ${{ runner.temp }}/SafeReport-macOS-*.zip

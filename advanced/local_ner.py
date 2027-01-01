@@ -29,6 +29,58 @@ def verify(root, manifest):
     if not expected or actual != expected:
         raise ValueError("Model integrity mismatch")
 
+def token_windows(text, tokenizer, limit, overlap=64):
+    """Bounded overlapping character windows from the fast tokenizer's original offsets.
+    Re-tokenize each slice to ensure the model never silently truncates it.
+    """
+    if not isinstance(text, str) or len(text) > MAX_CHARS:
+        raise InputLimit("Report exceeds character limit")
+    if len(tokenizer.encode(text, truncation=False)) <= limit:
+        return [(0, len(text))]
+    budget = limit - tokenizer.num_special_tokens_to_add(pair=False)
+    if budget < 2:
+        raise InputLimit("Invalid model token budget")
+    overlap = min(overlap, budget//3)
+    encoded = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True, truncation=False)
+    offsets = encoded["offset_mapping"]
+    if not offsets or any(not (0 <= a < b <= len(text)) for a,b in offsets):
+        raise InputLimit("Invalid tokenizer offsets")
+    if any(a[0] > b[0] or a[1] > b[1] for a,b in zip(offsets,offsets[1:])):
+        raise InputLimit("Nonmonotonic tokenizer offsets")
+    windows = []
+    first = 0
+    while first < len(offsets):
+        last = min(first+budget, len(offsets))
+        while last > first:
+            start = 0 if first == 0 else offsets[first][0]
+            end = len(text) if last == len(offsets) else offsets[last-1][1]
+            if len(tokenizer.encode(text[start:end], truncation=False)) <= limit:
+                break
+            last -= 1
+        if last <= first:
+            raise InputLimit("Cannot tokenize report safely")
+        windows.append((start,end))
+        if len(windows) > 64:
+            raise InputLimit("Report exceeds window limit")
+        if last == len(offsets):
+            break
+        first = max(first+1, last-overlap)
+    return windows
+
+def merge_window_findings(findings):
+    """Deduplicate and union overlapping same-label spans; retain conflicting labels."""
+    merged = []
+    for label in sorted({f["label"] for f in findings}):
+        group = []
+        for f in sorted((x for x in findings if x["label"]==label),key=lambda x:(x["start"],x["end"])):
+            if group and f["start"] < group[-1]["end"]:
+                group[-1]["end"] = max(group[-1]["end"],f["end"])
+                group[-1]["score"] = min(group[-1]["score"],f["score"])
+            else:
+                group.append(dict(f))
+        merged.extend(group)
+    return sorted(merged,key=lambda x:(x["start"],x["end"],x["label"]))
+
 class LocalNER:
     def __init__(self, root, manifest):
         t = time.perf_counter()
@@ -49,18 +101,17 @@ class LocalNER:
         self.load_ms = (time.perf_counter()-t)*1000
 
     def infer(self, text):
-        if not isinstance(text, str) or len(text) > MAX_CHARS:
-            raise InputLimit("Report exceeds character limit")
-        if len(self.tokenizer.encode(text, truncation=False)) > self.limit:
-            raise InputLimit("Report exceeds token limit")
         t = time.perf_counter()
+        windows = token_windows(text, self.tokenizer, self.limit)
         findings = []
-        for f in self.ner(text):
-            start, end, label, score = int(f["start"]), int(f["end"]), str(f["entity_group"]).upper(), float(f["score"])
-            if not (0 <= start < end <= len(text) and label in LABELS and math.isfinite(score) and 0 <= score <= 1):
-                raise ValueError("Invalid model output")
-            findings.append(dict(start=start, end=end, label=label, score=score))
-        return {"inference_ms": (time.perf_counter()-t)*1000, "findings": findings}
+        for left,right in windows:
+            for f in self.ner(text[left:right]):
+                start, end, label, score = int(f["start"]), int(f["end"]), str(f["entity_group"]).upper(), float(f["score"])
+                if not (0 <= start < end <= right-left and label in LABELS and math.isfinite(score) and 0 <= score <= 1):
+                    raise ValueError("Invalid model output")
+                findings.append(dict(start=left+start, end=left+end, label=label, score=score))
+        return {"inference_ms": (time.perf_counter()-t)*1000, "findings": merge_window_findings(findings),
+                "windows": len(windows)}
 
 def model_args(p):
     home = pathlib.Path.home()/".safereport-models"

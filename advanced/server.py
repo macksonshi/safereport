@@ -2,6 +2,11 @@
 import argparse
 import json
 import pathlib
+import secrets
+import hmac
+import os
+import sys
+import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from local_ner import LocalNER, InputLimit, MAX_CHARS, model_args
 from socket import timeout
@@ -14,8 +19,9 @@ CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'sel
 MAX_BODY = 65536
 
 class Server(HTTPServer):
-    def __init__(self, port, model=None):
+    def __init__(self, port, model=None, desktop_token=None):
         self.model = model
+        self.desktop_token = desktop_token
         super().__init__(("127.0.0.1", port), Handler)
         self.origin = f"http://127.0.0.1:{self.server_port}"
         self.host = self.origin.split("://")[1]
@@ -53,10 +59,17 @@ class Handler(BaseHTTPRequestHandler):
             pass
     def valid_host(self):
         return self.headers.get_all("Host") == [self.server.host]
+    def valid_session(self):
+        if self.server.desktop_token is None:
+            return True
+        values = self.headers.get_all("X-SafeReport-Session", [])
+        return len(values) == 1 and values[0].isascii() and hmac.compare_digest(values[0], self.server.desktop_token)
     def do_GET(self):
         if not self.valid_host() or self.headers.get("Sec-Fetch-Site") == "cross-site":
             return self.reply(403, {"error": "origin_rejected"})
         if self.path == "/api/status":
+            if not self.valid_session():
+                return self.reply(403, {"error": "session_rejected"})
             return self.reply(200, {"protocol": "safereport-local-v1", "ready": self.server.model is not None,
                                    "max_chars": MAX_CHARS})
         if self.path not in ASSETS:
@@ -67,6 +80,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.valid_host() or self.headers.get_all("Origin") != [self.server.origin] or self.headers.get_all("X-SafeReport") != ["1"]:
             return self.reply(403, {"error": "origin_rejected"})
+        if not self.valid_session():
+            return self.reply(403, {"error": "session_rejected"})
         if self.path != "/api/ner":
             return self.reply(404, {"error": "not_found"})
         if self.headers.get("Transfer-Encoding") or self.headers.get_all("Content-Type") != ["application/json"]:
@@ -101,8 +116,18 @@ def main():
     model_args(p)
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--standard-only", action="store_true")
+    p.add_argument("--desktop", action="store_true", help="Private launcher handshake; exits on parent pipe closure")
     a = p.parse_args()
     model = None
+    if a.desktop:
+        # Parent owns the stdin pipe. Exit even if the parent crashes or is force-quit.
+        def watch_parent():
+            try:
+                while sys.stdin.buffer.read(1):
+                    pass
+            finally:
+                os._exit(0)
+        threading.Thread(target=watch_parent,daemon=True).start()
     if not a.standard_only:
         print("Checking and loading local model...", flush=True)
         try:
@@ -110,8 +135,12 @@ def main():
             print("Model ready.", flush=True)
         except Exception:
             print("Model unavailable: check runtime, model directory and manifest. Standard mode remains available.", flush=True)
-    with Server(a.port, model) as server:
-        print(f"Open {server.origin}/ (fictional data only; Ctrl+C to stop)", flush=True)
+    token = secrets.token_urlsafe(32) if a.desktop else None
+    with Server(a.port, model, desktop_token=token) as server:
+        if a.desktop:
+            print("SAFEREPORT_READY "+json.dumps({"port":server.server_port,"session":token,"ready":model is not None}),flush=True)
+        else:
+            print(f"Open {server.origin}/ (fictional data only; Ctrl+C to stop)", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

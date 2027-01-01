@@ -12,3 +12,6 @@ Existing 26 passing tests and 300 template reports are baseline evidence only.
 
 ## Integrated candidate update
 Implemented: local API, model mode/status, fail-closed output reanalysis, qualitative risk warnings, diverse evaluation and real-model benchmark runner, portable source / optional native wheelhouse packaging workflow. Developer tests passed 40 JS and 7 local API tests. Not yet verified: real model through browser, full comparative metrics and memory, integration browser test, OS-level isolation, independent multilingual review, dependency and model redistribution licensing, reproducible native packages on macOS/Windows/Linux, independent security assessment. Do not tag a field-ready release. Candidate only.
+
+## v0.3 macOS candidate
+User-reported v0.2 integrated browser and benchmark results are recorded in HRF technical evidence. The v0.3 Mac launcher and detection refinements are implemented as source with native build automation, not independently validated. Verify Apple Silicon native build/run, actual WebKit limitations, parent shutdown, native text export, real model long windows, and comparative results after the new code. No notarization, sandbox, signed public release or self-contained installers yet.

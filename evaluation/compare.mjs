@@ -2,13 +2,14 @@
 import fs from 'node:fs';
 import {analyze} from '../src/workflow.mjs';
 import {hybridAnalyze} from '../advanced/hybrid.mjs';
+import {spanCoverage} from './coverage.mjs';
 const read=p=>fs.readFileSync(p,'utf8').trim().split('\n').map(JSON.parse);
 const cases=read(new URL('./diverse.jsonl',import.meta.url));
 const pred=process.argv[2]?read(process.argv[2]):null;
 const predictions=new Map(pred?.map(x=>[x.id,x.findings])||[]);
 if(pred&&(pred.length!==cases.length||predictions.size!==cases.length||cases.some(c=>!predictions.has(c.id))))throw Error('Incomplete predictions');
 const modes=pred?['standard','advanced','hybrid']:['standard'];
-const groups=new Map(),errors=[];
+const groups=new Map(),errors=[],coverageGroups=new Map();
 function gold(text,phrases){return phrases.map(p=>{const start=text.indexOf(p);if(start<0||text.indexOf(p,start+1)!==-1)throw Error('Invalid or ambiguous annotation');return {start,end:start+p.length};});}
 function compare(a,b,kind){
  const used=new Set(),extra=[];
@@ -19,6 +20,11 @@ for(const c of cases){
  if(c.synthetic!==true)throw Error('Synthetic fixtures only');
  for(const mode of modes){
   const r=mode==='standard'?analyze(c.text,'en','auto'):hybridAnalyze(c.text,'en',predictions.get(c.id),mode);
+  for(const lang of [c.lang,'all']){
+   const key=[mode,lang].join(':');const v=coverageGroups.get(key)||{fullyCovered:0,partiallyCovered:0,uncovered:0};
+   for(const span of gold(c.text,c.direct))v[spanCoverage(span,r.direct)]++;
+   coverageGroups.set(key,v);
+  }
   for(const kind of ['direct','contexts']){
    const result=compare(gold(c.text,c[kind]),r[kind],kind);
    if(result.fp||result.fn)errors.push({id:c.id,mode,kind,missed:result.missed,extra:result.extra});
@@ -27,4 +33,5 @@ for(const c of cases){
  }
 }
 const metrics=[...groups].map(([key,{tp,fp,fn}])=>{const [mode,lang,kind]=key.split(':');return {mode,lang,kind,tp,fp,fn,precision:tp+fp?tp/(tp+fp):null,recall:tp+fn?tp/(tp+fn):null,f1:2*tp+fp+fn?2*tp/(2*tp+fp+fn):null};});
-console.log(JSON.stringify({dataset:'42 developer-authored fictional cases; not independent',directMatching:'exact span, type agnostic',contextMatching:'greedy one-to-one overlap, category agnostic; context boundaries differ by engine',metrics,errors},null,2));
+const directCoverage=[...coverageGroups].map(([key,counts])=>{const [mode,lang]=key.split(':');return {mode,lang,...counts};});
+console.log(JSON.stringify({dataset:'42 developer-authored fictional cases; not independent',directMatching:'exact span, type agnostic',contextMatching:'greedy one-to-one overlap, category agnostic; context boundaries differ by engine',metrics,directCoverage,coverageMethod:'Union of detected direct spans over each gold direct span; assumes every direct finding is masked, not actual output or field anonymity.',errors},null,2));

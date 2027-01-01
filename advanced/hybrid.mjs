@@ -9,14 +9,25 @@ export function hybridAnalyze(text,lang,entities,mode='hybrid',reportLang='auto'
  // Advanced mode keeps structured identifiers as a safety floor, not baseline contextual/person predictions.
  const direct=baseline.direct.filter(f=>mode==='hybrid'||f.type!=='name').map(f=>({...f,source:'standard'}));
  const contexts=mode==='hybrid'?baseline.contexts.map(c=>({...c,categories:[...c.categories],models:[...c.models]})):[];
- const modelContexts=[];
+ const modelContexts=[],modelNames=[];
  for(const e of entities){
    if(!e||!Number.isInteger(e.start)||!Number.isInteger(e.end)||e.start<0||e.end<=e.start||e.end>=offsets.length||!Number.isFinite(e.score)||e.score<0||e.score>1)throw new Error('Invalid model finding');
    const start=offsets[e.start],end=offsets[e.end],key=String(e.label).toUpperCase(),category=Object.hasOwn(types,key)?types[key]:null;
    if(!category)throw new Error('Unsupported model label');
-   if(category==='name')direct.push({start,end,type:'name',source:'model'});
-   else modelContexts.push({start,end,categories:[category],models:['advanced'],score:e.score});
+   if(category==='name')modelNames.push({start,end,type:'name',source:'model'});
+   else modelContexts.push({start,end,categories:[category],models:['advanced'],score:e.score,clues:[{start,end,category}]});
  }
+ // Rejoin touching PER fragments only when the boundary is internal to a Unicode word.
+ // Never join across whitespace or punctuation, or invent missing characters.
+ modelNames.sort((a,b)=>a.start-b.start||b.end-a.end);
+ const joined=[];
+ for(const f of modelNames){
+   const last=joined.at(-1);
+   const internal=last&&last.end===f.start&&/[\p{L}\p{M}]$/u.test(text.slice(0,f.start))&&/^[\p{L}\p{M}]/u.test(text.slice(f.start));
+   if(last&&(f.start<last.end||internal))last.end=Math.max(last.end,f.end);
+   else joined.push({...f});
+ }
+ direct.push(...joined);
  direct.sort((a,b)=>a.start-b.start||b.end-a.end);
  const merged=[];
  for(const f of direct){const last=merged.at(-1);if(last&&f.start<last.end){last.end=Math.max(last.end,f.end);if(last.type!==f.type)last.type='identifier';last.source='combined';}else merged.push({...f});}
@@ -26,7 +37,7 @@ export function hybridAnalyze(text,lang,entities,mode='hybrid',reportLang='auto'
  const distinct=[];
  for(const c of contexts){
    const last=distinct.at(-1);
-   if(last&&c.start<last.end){last.end=Math.max(last.end,c.end);last.categories=[...new Set([...last.categories,...c.categories])];last.models=[...new Set([...last.models,...c.models])];}
+   if(last&&c.start<last.end){last.end=Math.max(last.end,c.end);last.categories=[...new Set([...last.categories,...c.categories])];last.models=[...new Set([...last.models,...c.models])];last.clues=[...(last.clues||[]),...(c.clues||[])];}
    else distinct.push({...c});
  }
  for(const c of distinct)c.sentence=text.slice(c.start,c.end);

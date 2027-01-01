@@ -66,3 +66,18 @@ Detailed synthetic error spans and metrics are written under ignored `reports/`.
 See [portable packaging](distribution/README.md), [technical evidence](docs/HRF-TECHNICAL-EVIDENCE.md), [release gates](docs/RELEASE-GATES.md).
 
 For the real-model browser check with the existing Node Playwright installation, keep the service running in one terminal and execute `node security/browser-check.mjs --advanced` in another, preferably with Wi-Fi and other network connections disconnected. It exercises both advanced and hybrid modes, output editing/recheck, a simulated inference connection failure, and application request/storage monitoring. No model quality assertion is inferred from this smoke check.
+
+## macOS desktop v0.3.0-alpha candidate
+
+A native macOS Swift/AppKit launcher and embedded nonpersistent WebKit view have been added. Reuse the installed local Python environment and model; no remote service or automatic download is required.
+
+```sh
+cd ~/safereport
+git pull origin main
+sh distribution/macos/build.sh
+open dist/SafeReport.app
+```
+
+See [macOS build and verification](distribution/macos/README.md). The application remains fictional-data-only. The launcher build requires Apple Command Line Tools and the existing native Python/model environment; it is not a self-contained signed/notarized installer. The macOS build and real-model regression are pending target-device verification.
+
+The v0.3 candidate also repairs touching name fragments within a Unicode word, retains model clue spans when contextual groups merge, supports overlapping bounded token windows (8,000-character report limit, no silent truncation), and reports annotated direct-span coverage separately from exact-span matching. Re-run the synthetic benchmark after this update; earlier accuracy values do not establish v0.3 results.

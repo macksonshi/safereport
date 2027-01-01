@@ -1,0 +1,4 @@
+# SafeReport technical evidence, January 1 2027
+Repository: https://github.com/macksonshi/safereport
+Verified on macOS ARM64, Node 22.23.2, commit e06d6c9: 32/32 regression tests, 300 template-generated reports, 450 correct annotated detections, baseline p50 0.0433 ms, p95 0.0667 ms, RSS 48,513,024 bytes. Source ZIP SHA-256 50bd1f0326458186ef30fb7187a637eeb9fe294da2b07c69a5cadfd4edc01c7b. Browser smoke check passed twice; no external requests observed in tested flow, storage checks and initial export restriction passed. Physical network disconnection not independently confirmed.
+Candidate checkpoint: masakhane/afroxlmr-large-ner-masakhaner-1.0_2.0, trained on 21 African languages including Swahili. Checkpoint license and safetensors availability remain to be verified. No advanced inference results, independent evaluation, standalone installers or external security audit yet. Do not claim anonymity or field readiness. Fictional data only.

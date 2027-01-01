@@ -5,7 +5,7 @@ const cues={en:/\b(?:the|my|i|work|live|witnessed|people|near)\b/gi,fr:/\b(?:je|
 export function languageHint(text){const scores=supported.map(l=>[l,(text.match(cues[l])||[]).length]).sort((a,b)=>b[1]-a[1]);return scores[0][1]<2?'uncertain':scores[1][1]>=2?'mixed':scores[0][0];}
 const riskRules=[
  ['employment',/\b(?:i work|my employer|je travaille|mon employeur|ninafanya kazi)\b/iu],
- ['relationship',/\b(?:my (?:brother|sister|father|mother|husband|wife)|mon frère|ma sœur|mon père|ma mère|ndugu yangu|mama yangu|baba yangu)\b/iu],
+ ['relationship',/\b(?:my (?:brother|sister|father|mother|husband|wife|cousin|uncle|aunt|son|daughter)|mon frère|ma sœur|mon père|ma mère|mon cousin|ma cousine|mon oncle|ma tante|mon fils|ma fille|ndugu yangu|kaka yangu|dada yangu|mtoto wangu|mama yangu|baba yangu)\b/iu],
  ['location',/\b(?:i live|my home|je réside|j'habite|ninaishi|nyumbani kwangu)\b/iu],
  ['unique_role',/\b(?:the only|le seul|la seule|pekee)\b/iu]];
 export function analyze(text,lang,mode='auto'){
@@ -16,7 +16,7 @@ export function analyze(text,lang,mode='auto'){
   const start=m.index+m[0].indexOf(sentence),end=start+sentence.length;
   const local=direct.filter(f=>f.start>=start&&f.end<=end).map(f=>({...f,start:f.start-start,end:f.end-start}));
   const masked=redact(sentence,local,lang);
-  const models=mode==='auto'||mode==='mixed'?supported:[mode];const categories=riskRules.filter(([,pattern])=>pattern.test(masked)).map(([category])=>category);const matched=models.filter(l=>contextualReview(masked,l).some(x=>x.flag));if(categories.length||matched.length)contexts.push({start,end,sentence,categories,models:matched});
+  const models=mode==='auto'||mode==='mixed'?supported:[mode];const categories=riskRules.filter(([,pattern])=>pattern.test(masked)).map(([category])=>category);const matched=models.filter(l=>contextualReview(masked,l).some(x=>x.flag));const nameOnly=/^(?:my name is|je m['’]appelle|jina langu ni)\s+\[(?:NAME|NOM|JINA)\]\s*[.!?]?$/iu.test(masked.trim());if(categories.length||(!nameOnly&&matched.length))contexts.push({start,end,sentence,categories,models:matched});
  }
  return {direct,contexts,languageHint:languageHint(text)};
 }

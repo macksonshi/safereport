@@ -1,10 +1,14 @@
 // Experimental direct identifier detection. No safety guarantee.
-const labels={en:{email:'EMAIL',phone:'PHONE',name:'NAME',id:'ID',address:'ADDRESS',identifier:'IDENTIFIER'},fr:{email:'COURRIEL',phone:'TÉLÉPHONE',name:'NOM',id:'IDENTIFIANT',address:'ADRESSE',identifier:'IDENTIFIANT'},sw:{email:'BARUA PEPE',phone:'SIMU',name:'JINA',id:'KITAMBULISHO',address:'ANWANI',identifier:'KITAMBULISHO'}};
+const labels={en:{coordinate:'COORDINATES',social:'SOCIAL HANDLE',alias:'ALIAS',email:'EMAIL',phone:'PHONE',name:'NAME',id:'ID',address:'ADDRESS',identifier:'IDENTIFIER'},fr:{coordinate:'COORDONNÉES',social:'PROFIL SOCIAL',alias:'PSEUDONYME',email:'COURRIEL',phone:'TÉLÉPHONE',name:'NOM',id:'IDENTIFIANT',address:'ADRESSE',identifier:'IDENTIFIANT'},sw:{coordinate:'VIWIANISHI',social:'AKAUNTI',alias:'JINA MBADALA',email:'BARUA PEPE',phone:'SIMU',name:'JINA',id:'KITAMBULISHO',address:'ANWANI',identifier:'KITAMBULISHO'}};
 export function redact(text,findings,lang='en',excluded=new Set()){
  let output=text;for(const f of [...findings].reverse())if(!excluded.has(f.start))output=output.slice(0,f.start)+'['+(labels[lang]||labels.en)[f.type]+']'+output.slice(f.end);return output;
 }
 export function review(text,lang='en'){
  const rules=[
+ ['coordinate',/(?<![\d.])[+-]?\d{1,2}\.\d{3,}\s*,\s*[+-]?\d{1,3}\.\d{3,}(?![\d.])/gu,0],
+ ['social',/https?:\/\/(?:www\.)?(?:facebook\.com|instagram\.com|x\.com|twitter\.com|tiktok\.com|linkedin\.com\/in)\/[^\s<>"',;!?]+(?<!\.)/giu,0],
+ ['social',/(?<![\p{L}\p{N}._%+-])@[\p{L}\p{N}_]{2,30}(?:\.[\p{L}\p{N}_]+)*/gu,0],
+ ['alias',/(?:also known as|my alias is|alias|mon pseudonyme est|jina langu la utani ni)\s*[:=]?\s+([\p{L}\p{M}\p{N}_-]+(?:[ ]+[\p{L}\p{M}\p{N}_-]+){0,2})(?=[,.!?;\n]|$)/giu,1],
  ['email',/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/giu,0],
  ['phone',/(?<![\p{L}\d])\+?\d(?:[ .()-]*\d){7,14}(?![\p{L}\d])/gu,0],
  ['name',/(?:my name is|je m['’]appelle|jina langu ni)\s+([\p{L}\p{M}]+(?:[ ’'-]+[\p{L}\p{M}]+){0,3})(?=[,.!?;\n]|$)/giu,1],

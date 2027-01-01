@@ -5,7 +5,7 @@ export function redact(text,findings,lang='en',excluded=new Set()){
 }
 export function review(text,lang='en'){
  const rules=[
- ['coordinate',/(?<![\d.])[+-]?\d{1,2}\.\d{3,}\s*,\s*[+-]?\d{1,3}\.\d{3,}(?![\d.])/gu,0],
+ ['coordinate',/(?<![\d.])[+-]?\d{1,2}\.\d{3,}\s*,\s*[+-]?\d{1,3}\.\d{3,}(?!\d|\.\d)/gu,0],
  ['social',/https?:\/\/(?:www\.)?(?:facebook\.com|instagram\.com|x\.com|twitter\.com|tiktok\.com|linkedin\.com\/in)\/[^\s<>"',;!?]+(?<!\.)/giu,0],
  ['social',/(?<![\p{L}\p{N}._%+-])@[\p{L}\p{N}_]{2,30}(?:\.[\p{L}\p{N}_]+)*/gu,0],
  ['alias',/(?:also known as|my alias is|alias|mon pseudonyme est|jina langu la utani ni)\s*[:=]?\s+([\p{L}\p{M}\p{N}_-]+(?:[ ]+[\p{L}\p{M}\p{N}_-]+){0,2})(?=[,.!?;\n]|$)/giu,1],

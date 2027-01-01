@@ -1,6 +1,14 @@
 import {review,redact} from './review.mjs';
 import {contextualReview} from './context-model.mjs';
-export function analyze(text,lang){
+const supported=['en','fr','sw'];
+const cues={en:/\b(?:the|my|i|work|live|witnessed|people|near)\b/gi,fr:/\b(?:je|mon|ma|les|des|du|près|travaille|personnes)\b/gi,sw:/\b(?:mimi|yangu|ninaishi|ninafanya|karibu|shule|watu|kijiji)\b/gi};
+export function languageHint(text){const scores=supported.map(l=>[l,(text.match(cues[l])||[]).length]).sort((a,b)=>b[1]-a[1]);return scores[0][1]<2?'uncertain':scores[1][1]>=2?'mixed':scores[0][0];}
+const riskRules=[
+ ['employment',/\b(?:i work|my employer|je travaille|mon employeur|ninafanya kazi)\b/iu],
+ ['relationship',/\b(?:my (?:brother|sister|father|mother|husband|wife)|mon frère|ma sœur|mon père|ma mère|ndugu yangu|mama yangu|baba yangu)\b/iu],
+ ['location',/\b(?:i live|my home|je réside|j'habite|ninaishi|nyumbani kwangu)\b/iu],
+ ['unique_role',/\b(?:the only|le seul|la seule|pekee)\b/iu]];
+export function analyze(text,lang,mode='auto'){
  const direct=review(text,lang).findings, contexts=[];
  for(const m of text.matchAll(/[^\n]+?(?:[.!?](?=\s|$)|(?=\n|$))/gu)){
   // Sentence boundaries inside email addresses are not treated as boundaries.
@@ -8,9 +16,9 @@ export function analyze(text,lang){
   const start=m.index+m[0].indexOf(sentence),end=start+sentence.length;
   const local=direct.filter(f=>f.start>=start&&f.end<=end).map(f=>({...f,start:f.start-start,end:f.end-start}));
   const masked=redact(sentence,local,lang);
-  if(contextualReview(masked,lang).some(x=>x.flag))contexts.push({start,end,sentence});
+  const models=mode==='auto'||mode==='mixed'?supported:[mode];const categories=riskRules.filter(([,pattern])=>pattern.test(masked)).map(([category])=>category);const matched=models.filter(l=>contextualReview(masked,l).some(x=>x.flag));if(categories.length||matched.length)contexts.push({start,end,sentence,categories,models:matched});
  }
- return {direct,contexts};
+ return {direct,contexts,languageHint:languageHint(text)};
 }
 export function compose(text,analysis,lang,excluded,decisions){
  const replacements=[];

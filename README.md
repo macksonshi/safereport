@@ -36,3 +36,6 @@ Apache-2.0. See LICENSE.
 
 ## Alpha workspace update
 Typed localized redactions, initial explicit address and identity-number patterns, and per-finding selection are implemented. Contextual flags are advisory; edit the proposed output manually. Changing a selection regenerates the output. Run `node tests/evaluate.mjs` for 300 repetitive synthetic direct-detection cases; see [evaluation limitations](docs/EVALUATION.md). No formal release or independent validation yet.
+
+## Decision workspace
+The alpha development interface highlights direct and contextual findings and supports mask, user-written generalization, or retain decisions. Copy and text download are disabled until flagged contextual decisions are made. This is not a safety gate: undetected identifiers, retained details, manual edits and generalizations can still expose identities. Clipboard and downloaded files may persist. Use fictional data only. Changing decisions regenerates the output. The French demonstration was checked against the committed workflow logic (three direct findings, one contextual flag); browser and CI verification remain pending.

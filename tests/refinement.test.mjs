@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {analyze} from '../src/workflow.mjs';import {review} from '../src/review.mjs';
+test('mixed report avoids redundant name warning',()=>{const a=analyze("My name is Fictional Person. My email is demo@example.invalid. Je travaille près du village. Mon frère est le maire. Ninaishi karibu na shule. Several people witnessed an incident in the region.",'en');assert.equal(a.direct.length,2);assert.equal(a.contexts.length,3);assert.equal(a.languageHint,'mixed');});
+for(const [s,type] of [['Coordinates: -1.2345, 29.1234.','coordinate'],['Contact @fictional_user.','social'],['Profile https://instagram.com/fictional_user.','social'],['My alias is Sample Person.','alias']])test(type+' '+s,()=>assert.equal(review(s).findings[0]?.type,type));
+test('family cue',()=>assert.ok(analyze('My cousin is the mayor.','en').contexts.some(c=>c.categories.includes('relationship'))));

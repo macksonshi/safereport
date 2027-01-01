@@ -1,0 +1,6 @@
+# Input for dependency resolution, NOT a verified lockfile.
+torch
+transformers
+huggingface_hub
+sentencepiece
+safetensors

@@ -1,0 +1,2 @@
+import {cases} from '../examples/evaluation-cases.mjs';import {review} from '../src/review.mjs';
+for(const lang of ['en','fr','sw']){let tp=0,fp=0,tn=0,fn=0;for(const c of cases.filter(x=>x.lang===lang)){const found=review(c.text,lang).findings.length>0;if(c.expected){if(found)tp++;else fn++;}else{if(found)fp++;else tn++;}}const precision=tp/(tp+fp)||0,recall=tp/(tp+fn)||0;console.log(JSON.stringify({lang,tp,fp,tn,fn,precision,recall,f1:2*precision*recall/(precision+recall)||0}));}

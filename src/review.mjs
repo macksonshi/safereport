@@ -12,9 +12,12 @@ export function review(text,lang='en'){
  ['email',/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/giu,0],
  ['phone',/(?<![\p{L}\d])\+?\d(?:[ .()-]*\d){7,14}(?![\p{L}\d])/gu,0],
  ['name',/(?:my name is|je m['’]appelle|jina langu ni)\s+([\p{L}\p{M}]+(?:[ ’'-]+[\p{L}\p{M}]+){0,3})(?=[,.!?;\n]|$)/giu,1],
+ // Conservative honorific/role cue; no general capitalization-only name rule.
+ ['name',/(?:\bMr\.|\bMrs\.|\bMs\.|\bDr\.|\bM\.|\bMme\.?|\bMlle\.?|\bBw\.|\bBi\.|\bDkt\.|\bwitness named|\btémoin nommé|\btémoin nommée|\bshahidi anayeitwa)\s+(\p{Lu}[\p{L}\p{M}'’-]+(?:[ ]+\p{Lu}[\p{L}\p{M}'’-]+){0,2})/gu,1],
  ['id',/(?:passport|identity number|numéro de passeport|numéro d'identité|nambari ya kitambulisho)\s*(?:[:=]\s*|is\s+|est\s+|ni\s+)?([A-Z0-9-]{5,25})\b/giu,1],
  ['address',/(?:my address is|mon adresse est|anwani yangu ni)\s+([^\n;.!?]+)/giu,1]];
  const findings=[];for(const [type,pattern,group] of rules)for(const m of text.matchAll(pattern)){const value=m[group];const start=m.index+(group?m[0].lastIndexOf(value):0);findings.push({type,start,end:start+value.length});}
  findings.sort((a,b)=>a.start-b.start||b.end-a.end);const merged=[];for(const f of findings){const last=merged.at(-1);if(last&&f.start<last.end){last.end=Math.max(last.end,f.end);last.type='identifier';}else merged.push({...f});}
  return {findings:merged,output:redact(text,merged,lang)};
 }
+

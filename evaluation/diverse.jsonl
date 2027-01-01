@@ -1,0 +1,42 @@
+{"id": "dev-01", "lang": "en", "synthetic": true, "text": "At dawn, witness named Tano Kivu described damaged roofs.", "direct": ["Tano Kivu"], "contexts": []}
+{"id": "dev-02", "lang": "en", "synthetic": true, "text": "Aline Zuri filed a statement on 14 March 2025.", "direct": ["Aline Zuri"], "contexts": ["14 March 2025"]}
+{"id": "dev-03", "lang": "en", "synthetic": true, "text": "The only midwife in the settlement spoke anonymously.", "direct": [], "contexts": ["The only midwife in the settlement"]}
+{"id": "dev-04", "lang": "en", "synthetic": true, "text": "Contact the fictional newsroom at relay@example.invalid.", "direct": ["relay@example.invalid"], "contexts": []}
+{"id": "dev-05", "lang": "en", "synthetic": true, "text": "My sister teaches at the small school.", "direct": [], "contexts": ["My sister teaches at the small school"]}
+{"id": "dev-06", "lang": "en", "synthetic": true, "text": "Dr. Nuru Lema works at Kivu Clinic.", "direct": ["Nuru Lema"], "contexts": ["Kivu Clinic"]}
+{"id": "dev-07", "lang": "en", "synthetic": true, "text": "Nothing further was reported after the rain.", "direct": [], "contexts": []}
+{"id": "dev-08", "lang": "en", "synthetic": true, "text": "Coordinates: -1.2345, 29.1234. A bridge was damaged.", "direct": ["-1.2345, 29.1234"], "contexts": []}
+{"id": "dev-09", "lang": "en", "synthetic": true, "text": "The interview occurred in Fictional Harbor on Monday.", "direct": [], "contexts": ["Fictional Harbor", "Monday"]}
+{"id": "dev-10", "lang": "en", "synthetic": true, "text": "The witness uses @fict_source and +243 000 000 000.", "direct": ["@fict_source", "+243 000 000 000"], "contexts": []}
+{"id": "dev-11", "lang": "en", "synthetic": true, "text": "A red truck passed the market.", "direct": [], "contexts": []}
+{"id": "dev-12", "lang": "en", "synthetic": true, "text": "My identity number is DEMO-98765.", "direct": ["DEMO-98765"], "contexts": []}
+{"id": "dev-13", "lang": "fr", "synthetic": true, "text": "Mme Aline Zuri a décrit les dégâts.", "direct": ["Aline Zuri"], "contexts": []}
+{"id": "dev-14", "lang": "fr", "synthetic": true, "text": "Kito Mavuno a envoyé son témoignage le 14 mars 2025.", "direct": ["Kito Mavuno"], "contexts": ["14 mars 2025"]}
+{"id": "dev-15", "lang": "fr", "synthetic": true, "text": "La seule infirmière du hameau a parlé.", "direct": [], "contexts": ["La seule infirmière du hameau"]}
+{"id": "dev-16", "lang": "fr", "synthetic": true, "text": "Écrivez à source@example.invalid pour le scénario.", "direct": ["source@example.invalid"], "contexts": []}
+{"id": "dev-17", "lang": "fr", "synthetic": true, "text": "Mon frère est gardien de la petite école.", "direct": [], "contexts": ["Mon frère est gardien de la petite école"]}
+{"id": "dev-18", "lang": "fr", "synthetic": true, "text": "Le témoin nommé Nuru Lema est arrivé au Centre Amani.", "direct": ["Nuru Lema"], "contexts": ["Centre Amani"]}
+{"id": "dev-19", "lang": "fr", "synthetic": true, "text": "Les habitants ont signalé des dégâts matériels.", "direct": [], "contexts": []}
+{"id": "dev-20", "lang": "fr", "synthetic": true, "text": "Mon adresse est 12 rue Exemple; le dossier est fictif.", "direct": ["12 rue Exemple"], "contexts": []}
+{"id": "dev-21", "lang": "fr", "synthetic": true, "text": "Le rendez-vous fictif était à Port Imaginaire mardi.", "direct": [], "contexts": ["Port Imaginaire", "mardi"]}
+{"id": "dev-22", "lang": "fr", "synthetic": true, "text": "Mon pseudonyme est Ombre Bleue. Le récit continue.", "direct": ["Ombre Bleue"], "contexts": []}
+{"id": "dev-23", "lang": "fr", "synthetic": true, "text": "La pluie a duré longtemps.", "direct": [], "contexts": []}
+{"id": "dev-24", "lang": "fr", "synthetic": true, "text": "Numéro de passeport : DEMO-45678.", "direct": ["DEMO-45678"], "contexts": []}
+{"id": "dev-25", "lang": "sw", "synthetic": true, "text": "Bw. Juma Kito alieleza kuhusu uharibifu.", "direct": ["Juma Kito"], "contexts": []}
+{"id": "dev-26", "lang": "sw", "synthetic": true, "text": "Amani Zuri alitoa taarifa tarehe 14 Machi 2025.", "direct": ["Amani Zuri"], "contexts": ["14 Machi 2025"]}
+{"id": "dev-27", "lang": "sw", "synthetic": true, "text": "Mimi ndiye mkunga pekee kijijini.", "direct": [], "contexts": ["Mimi ndiye mkunga pekee kijijini"]}
+{"id": "dev-28", "lang": "sw", "synthetic": true, "text": "Tuma kwa mfano@example.invalid.", "direct": ["mfano@example.invalid"], "contexts": []}
+{"id": "dev-29", "lang": "sw", "synthetic": true, "text": "Dada yangu anafundisha katika shule ndogo.", "direct": [], "contexts": ["Dada yangu anafundisha katika shule ndogo"]}
+{"id": "dev-30", "lang": "sw", "synthetic": true, "text": "Shahidi alikutana na Nuru Lema katika Kliniki Amani.", "direct": ["Nuru Lema"], "contexts": ["Kliniki Amani"]}
+{"id": "dev-31", "lang": "sw", "synthetic": true, "text": "Wakazi waliripoti uharibifu wa nyumba.", "direct": [], "contexts": []}
+{"id": "dev-32", "lang": "sw", "synthetic": true, "text": "Anwani yangu ni Mtaa wa Mfano 12; taarifa hii ni ya kubuni.", "direct": ["Mtaa wa Mfano 12"], "contexts": []}
+{"id": "dev-33", "lang": "sw", "synthetic": true, "text": "Tukio la mfano lilitokea Bandari ya Kubuni Jumatatu.", "direct": [], "contexts": ["Bandari ya Kubuni", "Jumatatu"]}
+{"id": "dev-34", "lang": "sw", "synthetic": true, "text": "Akaunti ya mfano ni @chanzo_fiction.", "direct": ["@chanzo_fiction"], "contexts": []}
+{"id": "dev-35", "lang": "sw", "synthetic": true, "text": "Mvua ilinyesha usiku.", "direct": [], "contexts": []}
+{"id": "dev-36", "lang": "sw", "synthetic": true, "text": "Nambari ya kitambulisho ni DEMO-12345.", "direct": ["DEMO-12345"], "contexts": []}
+{"id": "dev-37", "lang": "mixed", "synthetic": true, "text": "😀 Mme Zuri Kito spoke. Ninaishi karibu na shule.", "direct": ["Zuri Kito"], "contexts": ["Ninaishi karibu na shule"]}
+{"id": "dev-38", "lang": "mixed", "synthetic": true, "text": "Mon frère works at Kivu Clinic on Monday.", "direct": [], "contexts": ["Mon frère", "Kivu Clinic", "Monday"]}
+{"id": "dev-39", "lang": "mixed", "synthetic": true, "text": "Jina langu ni Mtu Mfano. Email: demo@example.invalid.", "direct": ["Mtu Mfano", "demo@example.invalid"], "contexts": []}
+{"id": "dev-40", "lang": "mixed", "synthetic": true, "text": "Des habitants reported damage. Hakuna maelezo zaidi.", "direct": [], "contexts": []}
+{"id": "dev-41", "lang": "mixed", "synthetic": true, "text": "Dr. Nuru Lema, alias Shadow Reed, testified at Port Imaginaire.", "direct": ["Nuru Lema", "Shadow Reed"], "contexts": ["Port Imaginaire"]}
+{"id": "dev-42", "lang": "mixed", "synthetic": true, "text": "My home is near shule. Tarehe 5 Mei 2025.", "direct": [], "contexts": ["My home is near shule", "5 Mei 2025"]}

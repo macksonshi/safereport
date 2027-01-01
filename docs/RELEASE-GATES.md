@@ -8,3 +8,7 @@ Do not release as validated. Record commit SHA and evidence for each gate.
 - [ ] Build and test offline packages on target platforms.
 - [ ] Review threat model and publish limitations.
 Existing 26 passing tests and 300 template reports are baseline evidence only.
+
+
+## Integrated candidate update
+Implemented: local API, model mode/status, fail-closed output reanalysis, qualitative risk warnings, diverse evaluation and real-model benchmark runner, portable source / optional native wheelhouse packaging workflow. Developer tests passed 40 JS and 7 local API tests. Not yet verified: real model through browser, full comparative metrics and memory, integration browser test, OS-level isolation, independent multilingual review, dependency and model redistribution licensing, reproducible native packages on macOS/Windows/Linux, independent security assessment. Do not tag a field-ready release. Candidate only.

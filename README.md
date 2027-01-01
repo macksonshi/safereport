@@ -45,3 +45,22 @@ Interface and analysis language are separate. Automatic and mixed modes run all 
 
 ## Alpha refinements
 Narrow name-only duplicate suppression, decimal coordinate pairs, selected social profile URLs and handles, explicitly introduced aliases and expanded family cues. These are heuristic patterns, not comprehensive recognition; coordinates may be ordinary numbers and handles may be ambiguous. No independent validation. Export guidance and conditional generalization fields updated.
+
+
+## v0.2.0-alpha integrated candidate
+
+Start the hardened local service from your existing model environment (default port 8765):
+```sh
+cd ~/safereport
+source ~/.safereport-ai/bin/activate
+python advanced/server.py
+```
+Open http://127.0.0.1:8765/ (not the GitHub Pages demo). Select Standard, Advanced or Hybrid, load a fictional example, review each finding, and recheck the exact proposed output before acknowledging residual risks. Advanced/hybrid require the verified local model; failures disable export instead of silently switching to Standard. Maximum model input is 512 tokens; split or shorten fictional reports deliberately, and note that splitting loses cross-section context. Standard can run without model or Python dependencies using `python advanced/server.py --standard-only`. All modes remain experimental.
+
+Run the full developer regression and real local transformer comparison from the activated environment:
+```sh
+sh scripts/verify-integrated.sh
+```
+Detailed synthetic error spans and metrics are written under ignored `reports/`. For the additional browser integration test install Python Playwright and Chromium while connected, then run `python security/integration_browser.py` (uses synthetic model responses, not weights). Test the actual service with Wi-Fi disconnected separately.
+
+See [portable packaging](distribution/README.md), [technical evidence](docs/HRF-TECHNICAL-EVIDENCE.md), [release gates](docs/RELEASE-GATES.md).

@@ -23,8 +23,18 @@ export function analyze(text,lang,mode='auto'){
 export function compose(text,analysis,lang,excluded,decisions){
  const replacements=[];
  for(const c of analysis.contexts){const d=decisions.get(c.start);if(d?.mode==='mask')replacements.push({...c,value:({en:'[CONTEXT MASKED]',fr:'[CONTEXTE MASQUÉ]',sw:'[MUKTADHA UMEFICHWA]'})[lang]});else if(d?.mode==='generalize'&&d.value.trim())replacements.push({...c,value:d.value});}
- for(const f of analysis.direct){if(excluded.has(f.start)||replacements.some(c=>c.start<f.end&&f.start<c.end))continue;replacements.push({...f,value:redact(text.slice(f.start,f.end),[{...f,start:0,end:f.end-f.start}],lang)});}
+ for(const f of analysis.direct){if(excluded.has(f.start))continue;
+ const overlaps=replacements.filter(c=>c.start<f.end&&f.start<c.end);
+ if(overlaps.length){
+   if(overlaps.length===1&&overlaps[0].start<=f.start&&overlaps[0].end>=f.end)continue;
+   // A partially overlapping decision must never expose the unmasked portion.
+   const start=Math.min(f.start,...overlaps.map(c=>c.start)),end=Math.max(f.end,...overlaps.map(c=>c.end));
+   for(const c of overlaps)replacements.splice(replacements.indexOf(c),1);
+   replacements.push({start,end,value:({en:'[CONTEXT MASKED]',fr:'[CONTEXTE MASQUÉ]',sw:'[MUKTADHA UMEFICHWA]'})[lang]});
+   continue;
+ }replacements.push({...f,value:redact(text.slice(f.start,f.end),[{...f,start:0,end:f.end-f.start}],lang)});}
  let output=text;for(const f of replacements.sort((a,b)=>b.start-a.start))output=output.slice(0,f.start)+f.value+output.slice(f.end);
  // Recheck manually supplied generalizations and retained text only for suggestions; never silently alter user decisions.
  return output;
 }
+

@@ -1,6 +1,8 @@
-// Qualitative prompts, not probabilities or anonymity scores.
+// Qualitative prompts, not a probability, anonymity score or external identity lookup.
 export function combinedRisk(analysis){
  const categories=new Set(analysis.contexts.flatMap(c=>c.categories||[]));
  const clues=analysis.contexts.length;
- return {categories:[...categories],multipleClues:clues>=2,linkedCategories:categories.size>=2,reviewRequired:clues>0||analysis.direct.length>0};
+ const direct=analysis.direct.length;
+ return {categories:[...categories],multipleClues:clues>=2||clues>0&&direct>0,
+ linkedCategories:categories.size>=2,reviewRequired:clues>0||direct>0};
 }

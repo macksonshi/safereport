@@ -133,11 +133,12 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
                 let info=self.tr("Python: ","Python : ","Python: ")+version+"\n"+self.tr("AI packages: ","Paquets IA : ","Vifurushi vya AI: ")+(packages ? self.tr("Present","Présents","Vipo") : self.tr("Missing","Manquants","Havipo"))+"\n"+self.tr("Model: ","Modèle : ","Modeli: ")+modelText+"\n"+self.tr("Report writer: ","Rédaction IA : ","Mwandishi wa AI: ")+(writerState=="integrity_verified" ? self.tr("Manifest matched","Manifeste vérifié","Orodha imethibitishwa") : self.tr("Not installed or check required","Non installé ou vérification requise","Haijasakinishwa au inahitaji ukaguzi"))+"\n\n"+self.tr("Local manifest equality is not publisher authentication. Only fictional reports.","L’égalité du manifeste local ne garantit pas l’origine. Rapports fictifs uniquement.","Ulinganifu wa orodha ya ndani si uthibitisho wa chanzo. Ripoti za kubuni pekee.")
                 if !ok { self.notice(self.tr("Diagnostics unavailable","Diagnostic indisponible","Uchunguzi haupatikani"), self.tr("The local runtime could not be checked.","Le moteur local n’a pas pu être vérifié.","Huduma ya ndani haikuweza kukaguliwa.")) }
                 let n=self.choice(self.tr("Local setup & diagnostics","Configuration et diagnostic","Usanidi na uchunguzi"),info,
-                 [self.tr("Open SafeReport","Ouvrir SafeReport","Fungua SafeReport"),self.tr("Import AI dependency pack…","Importer les dépendances IA…","Ingiza vifurushi vya AI…"),self.tr("Import offline model…","Importer le modèle hors ligne…","Ingiza modeli ya nje ya mtandao…"),self.tr("Import optional AI writer…","Importer le modèle de rédaction…","Ingiza modeli ya uandishi…"),self.tr("Quit","Quitter","Ondoka")])
+                 [self.tr("Open SafeReport","Ouvrir SafeReport","Fungua SafeReport"),self.tr("Import AI dependency pack…","Importer les dépendances IA…","Ingiza vifurushi vya AI…"),self.tr("Import offline model…","Importer le modèle hors ligne…","Ingiza modeli ya nje ya mtandao…"),self.tr("Import optional AI writer…","Importer le modèle de rédaction…","Ingiza modeli ya uandishi…"),self.tr("Download optional AI writer…","Télécharger le modèle de rédaction…","Pakua modeli ya uandishi…"),self.tr("Quit","Quitter","Ondoka")])
                 if n==0 { self.launch() }
                 else if n==1 { self.choosePack(model:false) }
                 else if n==2 { self.choosePack(model:true) }
                 else if n==3 { self.choosePack(model:true,writer:true) }
+                else if n==4 { self.downloadWriter() }
                 else { NSApp.terminate(nil) }
             }
         } else if let python=basePython() {
@@ -183,12 +184,38 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
             self.setup()
         }
     }
+    private func downloadWriter() {
+        let n=choice(tr("Optional local AI writer","Rédaction IA locale facultative","Mwandishi wa AI wa ndani"),
+          tr("This setup-only download connects to Hugging Face for about 1 GB of pinned Qwen2.5-0.5B-Instruct model files. No report is open or transmitted. Review the upstream Apache 2.0 license and model limitations. At least 4 GB free disk space recommended. Never assume AI output is factual.",
+             "Ce téléchargement de configuration contacte Hugging Face pour environ 1 Go de fichiers du modèle Qwen2.5-0.5B-Instruct. Aucun rapport n’est ouvert ou envoyé. Vérifiez la licence Apache 2.0 et les limites du modèle. Prévoyez 4 Go d’espace libre.",
+             "Upakuaji huu wa usanidi unaunganisha Hugging Face kwa takriban GB 1 za faili za modeli Qwen2.5-0.5B-Instruct. Hakuna ripoti inayotumwa. Kagua leseni Apache 2.0 na mipaka ya modeli. Nafasi ya GB 4 inapendekezwa."),
+          [tr("Review license and model","Consulter licence et modèle","Kagua leseni na modeli"),tr("I reviewed it — download","J’ai vérifié — télécharger","Nimekagua — pakua"),tr("Cancel","Annuler","Ghairi")])
+        if n==0 {
+            if let url=URL(string:"https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775") {NSWorkspace.shared.open(url)}
+            downloadWriter();return
+        }
+        guard n==1 else {setup();return}
+        runSetup(python:runtime,args:["download-writer","--license-reviewed"],label:tr("Downloading and verifying optional writer…","Téléchargement et vérification du modèle…","Inapakua na kukagua modeli…")) { [weak self] ok,_ in
+            guard let self=self else{return}
+            if !ok {self.notice(self.tr("Writer setup failed","Échec de la configuration","Usanidi umeshindwa"),self.tr("Check connectivity, disk space, existing model files and AI dependencies. Nothing was overwritten.","Vérifiez la connexion, l’espace disque et les dépendances. Aucun modèle existant n’a été remplacé.","Kagua muunganisho, nafasi na vifurushi. Hakuna faili iliyobadilishwa."))}
+            self.setup()
+        }
+    }
     private func runSetup(python:URL,args:[String],label:String, completion:@escaping (Bool,Data)->Void) {
         guard let script=Bundle.main.resourceURL?.appendingPathComponent("app/advanced/setup_runtime.py"),
               FileManager.default.fileExists(atPath:script.path) else { completion(false,Data());return }
         status.stringValue=label
         let p=Process(), pipe=Pipe()
-        p.executableURL=python;p.arguments=["-u",script.path]+args;p.environment=cleanEnvironment()
+        p.executableURL=python;p.arguments=["-u",script.path]+args
+        var environment=cleanEnvironment()
+        if args.first=="download-writer" {
+            environment.removeValue(forKey:"HF_HUB_OFFLINE")
+            environment.removeValue(forKey:"TRANSFORMERS_OFFLINE")
+            environment["HF_HUB_DISABLE_TELEMETRY"]="1"
+            environment["HF_HUB_DISABLE_IMPLICIT_TOKEN"]="1"
+            environment["HF_HUB_DISABLE_PROGRESS_BARS"]="1"
+        }
+        p.environment=environment
         p.standardInput=FileHandle.nullDevice;p.standardOutput=pipe;p.standardError=FileHandle.nullDevice
         setupProcess=p
         p.terminationHandler={ [weak self] child in
@@ -416,7 +443,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
     private func submitReviewed(_ text:String) {
         guard text.utf8.count<=65536,let raw=text.data(using:.utf8),
               let obj=(try? JSONSerialization.jsonObject(with:raw)) as? [String:Any],
-              obj["schema"] as? String == "org.vijanaafrica.safereport.incident.v1",
+              obj["schema"] as? String == "org.vijanaafrica.safereport.incident.v2",
               obj["synthetic"] as? Bool == true else {return}
         let a=NSAlert()
         a.messageText=tr("Submit fictional incident online?","Envoyer un incident fictif en ligne ?","Tuma tukio la kubuni mtandaoni?")
@@ -459,10 +486,24 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         let style=NSMutableParagraphStyle();style.lineSpacing=3
         let attributed=NSAttributedString(string:text,attributes:[.font:NSFont.systemFont(ofSize:12),.foregroundColor:NSColor.black,.paragraphStyle:style])
         let setter=CTFramesetterCreateWithAttributedString(attributed as CFAttributedString)
-        let path=CGPath(rect:CGRect(x:54,y:54,width:504,height:684),transform:nil)
+        let path=CGPath(rect:CGRect(x:54,y:70,width:504,height:622),transform:nil)
+        let teal=NSColor(calibratedRed:0.07,green:0.31,blue:0.27,alpha:1)
+        func line(_ string:String,_ x:CGFloat,_ y:CGFloat,_ size:CGFloat,_ color:NSColor,_ bold:Bool=false) {
+            let attrs:[NSAttributedString.Key:Any]=[.font:bold ? NSFont.boldSystemFont(ofSize:size) : NSFont.systemFont(ofSize:size),.foregroundColor:color]
+            let l=CTLineCreateWithAttributedString(NSAttributedString(string:string,attributes:attrs) as CFAttributedString)
+            pdf.textMatrix = .identity
+            pdf.textPosition=CGPoint(x:x,y:y)
+            CTLineDraw(l,pdf)
+        }
         var offset=0,pages=0
         while offset<attributed.length && pages<100 {
             pdf.beginPDFPage(nil);pdf.textMatrix = .identity
+            pdf.setFillColor(teal.cgColor);pdf.fill(CGRect(x:0,y:730,width:612,height:62))
+            line("SafeReport  |  VIJANA AFRICA",54,754,18,.white,true)
+            line("HUMAN RIGHTS DOCUMENTATION  ·  FICTIONAL / UNVERIFIED",54,710,9,teal,true)
+            pdf.setStrokeColor(teal.cgColor);pdf.setLineWidth(0.8);pdf.move(to:CGPoint(x:54,y:704));pdf.addLine(to:CGPoint(x:558,y:704));pdf.strokePath()
+            line("Requires editorial review  •  Not an independently verified incident",54,43,9,teal)
+            line("Page \(pages+1)",510,28,9,teal)
             let frame=CTFramesetterCreateFrame(setter,CFRange(location:offset,length:0),path,nil)
             let length=CTFrameGetVisibleStringRange(frame).length
             if length<=0 {pdf.endPDFPage();pdf.closePDF();return nil}

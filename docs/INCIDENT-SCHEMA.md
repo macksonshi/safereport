@@ -1,35 +1,30 @@
-# Open incident interchange v1 (fictional candidate)
+# Incident export schema v2
+Identifier: `org.vijanaafrica.safereport.incident.v2`. Fictional only.
+The wire object is strictly validated at export and intake. Required fields:
+`schema, synthetic, status, requires_editorial_review, source_type, urgency,
+categories, language, safeguarding_review_required, title, narrative, date,
+location, affected, actors, needs, evidence, field_evidence, category_evidence`.
+Synthetic must be true, status unverified, review required true. Title is a
+localized controlled label. Unknown data fields are null (not guessed).
+Categories use the existing sixteen stable codes (see src/reporting.mjs).
 
-Schema identifier: org.vijanaafrica.safereport.incident.v1
-The JSON object contains the following exact keys. Do not append original testimony,
-private notes, hidden identifiers, attachments, GPS coordinates, reporter identity,
-or automatically extracted EXIF/file metadata.
+`evidence` is a nonempty ordered array of exact selected statements, each
+`{id:"E1", text:"...", attribution:"firsthand"|"secondhand"|"document"|"mixed"|"unclear"}`.
+Narrative must equal the selected texts separated by two newlines. Source type
+is derived from attribution. Suggested attribution must be verified by the
+reporter. Field values are exact substrings of selected evidence; multiple
+values can be separated by "; ". `field_evidence` maps each of the five optional
+fields to all supporting statement IDs (empty when null). `category_evidence`
+maps selected codes to matching cue evidence IDs. Keyword matching does not
+prove the classification is correct (negation, ambiguity, sarcasm and context
+can defeat it). Same for substring linking, which does not prove entailment.
+Neither the client nor server has a trusted copy of the original testimony;
+intake validates internal consistency, not source authenticity or truth.
+No original report or hidden masks are required by the server. Recheck residual
+privacy findings and review every claim before export.
 
-- schema, synthetic (true), status ("unverified"), requires_editorial_review (true)
-- categories: explicit human-confirmed values from the app taxonomy
-- source_type: witness, secondhand, document, unspecified
-- urgency: urgent, routine, unspecified (reporter's selection, not validated severity)
-- language: en, fr, sw, mixed, unspecified
-- title, narrative (required, human-edited, max 400 / 6500 characters)
-- date, location, affected, actors, needs (nullable, max 400 characters, no inferred facts)
-- safeguarding_review_required: true for child labor, sexual violence, forced labor,
-  armed conflict, physical violence, human trafficking, abduction, intimidation,
-  hazardous mining
-
-Categories: forced_displacement, child_labor, forced_labor, sexual_violence,
-physical_violence, armed_conflict, smuggling, mining_abuse, property_seizure,
-humanitarian_need, human_trafficking, abduction, intimidation, hazardous_mining,
-environmental_harm, other. Category proposals from keyword matching are not evidence;
-users must confirm. Sexual violence and child abuse require privacy and safeguarding
-considerations beyond named-entity detection.
-
-CSV uses the same fields with spreadsheet-formula neutralization. Narrative exports
-label the record fictional and unverified. JSON is the interoperable transfer format.
-The intake receiver rejects extra keys, non-fiction, invalid categories/metadata,
-oversize records, and some obvious direct contact/location patterns. Validation is
-not a privacy or authenticity guarantee.
-
-Congo Evidence staging envelope: candidate_id (random intake receipt), source_type
-("safe_report_testimony"), verification ("unverified"), publication_eligible (false),
-synthetic (true), editorial_state, reported_incident (exact report).
-No automatic import or publication. Eligible routing to a private reviewer queue only.
+v1 exports are incompatible: re-review source testimony in v0.6 and re-export.
+Legacy records already in SQLite remain visible but cannot be approved, staged
+or alerted through v2 transitions. Use a separate v2 private demonstration DB.
+Congo Evidence staging is a private candidate contract, not the public ingestion
+schema. Every candidate is synthetic, unverified and publication_eligible:false.

@@ -32,9 +32,9 @@ jobs:
         run: sh distribution/macos/package-dmg.sh "$RUNNER_TEMP/safereport"
       - name: Source ZIP
         run: |
-          python distribution/package.py --output "$RUNNER_TEMP/safereport/SafeReport-0.5.0-alpha-source.zip"
+          python distribution/package.py --output "$RUNNER_TEMP/safereport/SafeReport-0.6.0-alpha-source.zip"
           cd "$RUNNER_TEMP/safereport"
-          shasum -a 256 SafeReport-0.5.0-alpha-source.zip > SafeReport-0.5.0-alpha-source.zip.sha256
+          shasum -a 256 SafeReport-0.6.0-alpha-source.zip > SafeReport-0.6.0-alpha-source.zip.sha256
           shasum -a 256 -c ./*.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -62,4 +62,4 @@ jobs:
           cd release
           sha256sum -c ./*.sha256
           cd ..
-          gh release create v0.5.0-alpha release/* --target "$GITHUB_SHA" --draft --prerelease --title "SafeReport v0.5.0-alpha — macOS candidate" --notes-file distribution/macos/RELEASE-NOTES.md
+          gh release create v0.6.0-alpha release/* --target "$GITHUB_SHA" --draft --prerelease --title "SafeReport v0.6.0-alpha — macOS candidate" --notes-file distribution/macos/RELEASE-NOTES.md

@@ -145,12 +145,21 @@ def main():
     ip=modes.add_parser("install-wheels");ip.add_argument("folder",type=Path)
     mp=modes.add_parser("import-model");mp.add_argument("folder",type=Path);mp.add_argument("--license-reviewed",action="store_true",required=True)
     wp=modes.add_parser("import-writer");wp.add_argument("folder",type=Path);wp.add_argument("--license-reviewed",action="store_true",required=True)
+    dp=modes.add_parser("download-writer");dp.add_argument("--license-reviewed",action="store_true",required=True)
     a=p.parse_args()
     try:
         if a.action=="diagnostics":print(json.dumps(diagnostics()),flush=True)
         elif a.action=="create-runtime":local_runtime()
         elif a.action=="install-wheels":install_pack(a.folder)
         elif a.action in {"import-model","import-writer"}:import_model(a.folder,writer=a.action=="import-writer")
+        elif a.action=="download-writer":
+            if any((MODEL_ROOT/name).exists() or (MODEL_ROOT/name).is_symlink() for name in ("report-writer","report-writer.manifest.json","report-writer.provenance.json")):raise ValueError("Writer already exists")
+            from provision_writer import build
+            from huggingface_hub import snapshot_download
+            with tempfile.TemporaryDirectory(prefix="safereport-writer-") as tmp:
+                folder=Path(tmp)/"pack"
+                build(folder,snapshot_download)
+                import_model(folder,writer=True)
         return 0
     except Exception:
         # Deliberately avoid reporting filesystem names, credentials, or library exceptions.

@@ -3,7 +3,7 @@ set -eu
 [ "$(uname -s)" = Darwin ] || { echo "Build on macOS with Apple Command Line Tools." >&2; exit 1; }
 root=$(CDPATH= cd "$(dirname "$0")/../.." && pwd)
 xcrun --find swiftc >/dev/null || { echo "Install Apple Command Line Tools: xcode-select --install" >&2; exit 1; }
-out="${1:-$root/dist-v0.5}"
+out="${1:-$root/dist-v0.6}"
 mkdir -p "$out"
 out=$(CDPATH= cd "$out" && pwd)
 app="$out/SafeReport.app"
@@ -22,7 +22,7 @@ xcrun swiftc -swift-version 5 -O -target "$arch-apple-macosx12.0" \
 for f in index.html LICENSE PRIVACY.md SECURITY.md THREAT_MODEL.md src/app.mjs src/style.css src/review.mjs src/workflow.mjs src/context-model.mjs src/local-ai.mjs src/reporting.mjs src/reporting-ui.mjs src/docx.mjs advanced/hybrid.mjs advanced/combined-risk.mjs advanced/server.py advanced/local_ner.py advanced/local_writer.py; do
   cp "$root/$f" "$bundle/Contents/Resources/app/$f"
 done
-cp "$root/distribution/macos/setup_runtime.py" "$bundle/Contents/Resources/app/advanced/setup_runtime.py"
+cp "$root/distribution/macos/setup_runtime.py" "$root/distribution/macos/provision_writer.py" "$bundle/Contents/Resources/app/advanced/"
 # Generate the original application icon from code, without third-party artwork.
 xcrun swift "$root/distribution/macos/icon.swift" "$stage/icon.png"
 mkdir "$stage/SafeReport.iconset"

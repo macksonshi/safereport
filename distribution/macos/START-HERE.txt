@@ -1,4 +1,4 @@
-SAFEREPORT 0.5.0 ALPHA CANDIDATE
+SAFEREPORT 0.6.0 ALPHA CANDIDATE
 A Vijana Africa initiative
 
 1. Drag SafeReport.app into Applications.
@@ -22,7 +22,11 @@ notarization and independent evaluation/security verification.
 Project: https://github.com/macksonshi/safereport
 
 New: after reviewing exact testimony, open Prepare a structured incident
-report. Review and recheck the editable narrative, confirm categories
+report. Select evidence statements and source attribution, confirm categories
 and facts, then export locally or explicitly authorize JSON submission
 to a configured HTTPS endpoint. The separate synthetic intake service
 is in the source archive. No live server is configured.
+
+Optional: Setup & Diagnostics > Download optional AI writer. This explicit
+connected setup fetches about 1 GB of model files; review the license first.
+The optional AI text is for comparison only, never directly exported.

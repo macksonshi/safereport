@@ -4,6 +4,7 @@ from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"distribution/macos"),str(ROOT/"advanced")]
 import setup_runtime as s
+import provision_writer as w
 class SetupTests(unittest.TestCase):
     def test_hash_lock_rejects_network_directives_and_unpinned(self):
         with tempfile.TemporaryDirectory() as d:
@@ -38,6 +39,20 @@ class SetupTests(unittest.TestCase):
             with self.assertRaises(ValueError):s.verify_model(root,m)
             (root/"bad.pkl").unlink()
             with self.assertRaises(ValueError):s.verify_model(root,m)
+    def test_pinned_writer_pack_checks_weights_and_no_overwrite(self):
+        def fake(**kw):
+            self.assertEqual(kw["repo_id"],w.REPO);self.assertEqual(kw["revision"],w.REVISION)
+            self.assertIs(kw["token"],False)
+            for f in kw["allow_patterns"]:(pathlib.Path(kw["local_dir"])/f).write_bytes(b"synthetic")
+        with tempfile.TemporaryDirectory() as d:
+            output=pathlib.Path(d)/"pack"
+            with self.assertRaises(ValueError):w.build(output,fake)
+            self.assertFalse(output.exists())
+            with patch.object(w,"WEIGHT_SHA",hashlib.sha256(b"synthetic").hexdigest()):
+                w.build(output,fake)
+                s.verify_model(output/"report-writer",output/"report-writer.manifest.json")
+                self.assertTrue((output/"provenance.json").is_file())
+                with self.assertRaises(ValueError):w.build(output,fake)
     def test_existing_runtime_refused(self):
         with tempfile.TemporaryDirectory() as d,patch.object(s,"RUNTIME",pathlib.Path(d)):
             with self.assertRaises(ValueError):s.local_runtime()

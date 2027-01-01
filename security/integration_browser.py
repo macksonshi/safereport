@@ -86,7 +86,8 @@ def main():
                 expect(page.locator("#aiDraft")).to_be_enabled()
                 page.locator("#aiDraft").click()
                 expect(page.locator("#draftStatus")).to_contain_text("AI draft is unverified")
-                page.locator("#incident_title").fill("Reported child labor")
+                expect(page.locator("#aiComparison")).to_be_visible()
+                assert "Residents reported child labor" in page.locator("#incident_narrative").input_value()
                 page.locator('#incidentCategories input[value="child_labor"]').check()
                 expect(page.locator("#safeguardWarning")).to_contain_text("Sensitive category")
                 page.locator("#checkIncident").click()
@@ -98,11 +99,12 @@ def main():
                 record=json.loads(dl.value.path().read_text())
                 assert record["synthetic"] and record["requires_editorial_review"] and record["safeguarding_review_required"]
                 assert record["categories"]==["child_labor"]
+                assert record["category_evidence"]["child_labor"] and record["evidence"]
                 assert "Fictional Person" not in json.dumps(record)
-                page.locator("#incident_narrative").fill("Edited contact demo@example.invalid.")
+                page.locator("#incident_actors").fill("Unsupported actor")
                 expect(page.locator("#downloadIncident")).to_be_disabled()
                 page.locator("#checkIncident").click()
-                expect(page.locator("#incidentCheckStatus")).to_contain_text("Direct identifiers remain")
+                expect(page.locator("#incidentCheckStatus")).to_contain_text("unsupported field:actors")
                 expect(page.locator("#verifyIncident")).to_be_disabled()
                 page.locator("#output").fill("New fictional text.")
                 expect(page.locator("#incidentEditor")).to_be_hidden()

@@ -12,7 +12,7 @@ const riskRules=[
 export function identifierOnly(text){
  const t=text.replace(/\[(?:NAME|NOM|JINA|ID|IDENTIFIANT|KITAMBULISHO|EMAIL|COURRIEL|BARUA PEPE|PHONE|TÉLÉPHONE|SIMU|ADDRESS|ADRESSE|ANWANI|SOCIAL HANDLE|PROFIL SOCIAL|AKAUNTI|ALIAS|PSEUDONYME|JINA MBADALA|COORDINATES|COORDONNÉES|VIWIANISHI|IDENTIFIER)\]/gu,'#');
  if(!t.includes('#'))return false;
- const clauses=t.replace(/[,;]\s*(?:and|et|na)\s+/giu,';').split(';');
+ const clauses=t.replace(/(?:[,;]\s*|\s+)(?:and|et|na)\s+/giu,';').split(';');
  return clauses.every(c=>/^(?:(?:my (?:name|(?:telephone|phone|mobile)(?: number)?|email(?: address)?|(?:social media )?(?:username|handle)|profile|alias|(?:identification|identity|passport|national id) number|address)|mon (?:nom|numéro de téléphone|courriel|pseudonyme|profil|numéro d['’]identité)|mon adresse(?: électronique)?|ma (?:ligne|adresse)|je m['’]appelle|j['’]habite (?:au|à)|jina langu(?: la utani)? ni|anwani yangu ni|akaunti yangu ni|nambari ya kitambulisho ni|contact(?: me at)?|coord(?:inate)?s?)\s*(?:is|est|ni|:)?\s*)?#\s*[.!?]?$/iu.test(c.trim()));
 }
 export function analyze(text,lang,mode='auto'){

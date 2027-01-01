@@ -1,21 +1,19 @@
-# SafeReport v0.5.0-alpha — macOS candidate (draft prerelease)
-Vijana Africa. Experimental, fictional reports only. No guarantee of anonymity.
+# SafeReport v0.6.0-alpha — macOS candidate (draft prerelease)
+Vijana Africa. Fictional reports only. No guarantee of anonymity or factual truth.
 
-New: multilingual direct identifier refinements and redundant contextual warning
-suppression; exact-output residual findings; optional stricter testimony export;
-reviewed-only narrative drafting and explicit incident fields/categories for conflict,
-mining, labor and other violations; human factual review; JSON/CSV/Markdown/TXT,
-native DOCX/PDF and separately authorized HTTPS intake transfer. The optional local
-writer adapter requires a separately reviewed, compatible local model; no weights
-are packaged. The source archive includes a synthetic centralized intake service,
-private review queue, metrics, category-only approved alert feed and Congo Evidence
-staging interface. It is not a live service and does not send real stakeholder alerts.
+- Evidence-linked v2 incident exports: exact reviewed statements, explicit
+  firsthand/secondhand/document attribution and cited field/category suggestions.
+- Mixed-language category refinements, reported date/population/needs suggestions,
+  unsupported field and narrative blocking, branded local PDF export.
+- Optional GUI setup-only pinned Qwen writer download and offline import. AI
+  narrative is comparison-only; weights are not bundled or independently tested.
+- Private synthetic intake dashboard with editorial gates, possible duplicate
+  review, recipient-specific category-only alerts and revocation.
+- Congo Evidence private staging, not live public publishing.
 
-This architecture-specific DMG includes the native app, icon, onboarding and setup
-diagnostics. Python, AI dependency wheels and model weights remain external; reuse
-an existing compatible local environment or import reviewed packs. It is ad-hoc
-signed, not Developer ID signed/notarized; Gatekeeper may refuse a downloaded
-artifact. Do not disable platform protections. Clean-Mac verification, actual
-writer evaluation, native runtime export/HTTPS tests, independent multilingual
-privacy/security assessment, production hosting and safeguarding remain open.
-Checksums establish artifact equality, not publisher authenticity.
+Architecture-specific native macOS DMG, ad-hoc signed, not notarized. Python,
+dependency wheels and model files remain external. Existing reviewed local
+runtime/model may be reused. No real-world field use. Source ZIP contains separate
+central intake prototype; it is not a hosted service. Native runtime verification,
+actual writer benchmarks, clean-device tests, independent privacy/security
+assessment, and operational safeguarding/integration remain outstanding.

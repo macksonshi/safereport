@@ -29,3 +29,12 @@ evaluation, native PDF/DOCX/HTTPS runtime tests, independent reconstruction/priv
 review, audited central hosting and safeguarding process, recipient authorization
 and delivery monitoring, private Congo Evidence production adapter, Apple Developer
 ID notarization, standalone offline runtime and model packaging. No field use.
+
+## v0.6 human-rights reporting gates
+Evidence-link consistency tests and synthetic central review/alert tests are
+necessary but not independent factual validation. Real use remains blocked by
+writer quality evaluation, independent privacy/security assessment, clean-Mac
+installation, per-person authentication and hardened private hosting, encrypted
+data lifecycle, and operational safeguarding and stakeholder authorization.
+The Congo Evidence live adapter requires a verified production schema and
+publication review policy. The candidate must never populate the public corpus.

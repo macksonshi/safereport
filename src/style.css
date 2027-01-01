@@ -9,3 +9,6 @@
 .categories label.suggested{background:#fff3d6;border-radius:6px;padding:4px}.categories label.suggested::after{content:" •";color:#a86c0b}
 
 #sourceReference{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f5;padding:12px;border-radius:8px;max-height:320px;overflow:auto}details summary{cursor:pointer;font-weight:600}
+.claim{background:#f5f8f7;border:1px solid #cfddd8;border-radius:10px;padding:14px;margin:8px 0;display:grid;gap:10px}
+.claim label{font-weight:500;line-height:1.5}.claim select{max-width:100%}.hints{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.hint{font-size:.86rem;padding:7px 10px;text-align:left;white-space:normal;max-width:100%}#aiPreview{white-space:pre-wrap;overflow-wrap:anywhere}input[readonly],textarea[readonly]{background:#f1f5f3}
+.categoryEvidence{font-size:.79em;color:#385e53;display:inline}

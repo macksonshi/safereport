@@ -108,3 +108,15 @@ writer model already obtained locally, prepare a private pack via
 Review the model license, source revision and manifest separately; import that pack
 using Setup & Diagnostics. Use a compatible safetensors causal instruction model
 with chat template, no remote code; no named checkpoint is approved or supplied.
+
+## v0.6.0-alpha evidence-linked reporting candidate
+
+Schema v2 links exported fields and category suggestions to exact approved
+statements and source attribution, rejects unsupported fields, and keeps generated
+AI drafts separate from export. The native app offers optional setup-only pinned
+writer provisioning and branded PDF output. The separate intake prototype supports
+editorial review, correction, duplicate review, recipient-scoped alert feeds and
+private Congo Evidence staging. All use fictional data only. See
+[workflow](docs/REPORTING-WORKFLOW.md), [schema](docs/INCIDENT-SCHEMA.md), and
+[intake instructions](intake/README.md). No live deployment, independent factual
+verification, signed/notarized distribution or production security validation.

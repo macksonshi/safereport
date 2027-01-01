@@ -45,3 +45,29 @@ category-only approved alert feed, and Congo Evidence staging contract. Testing
 uses fictional fixtures and injected inference responses; no real writer checkpoint,
 clean-device distribution, independent accuracy/security validation, live central
 server, stakeholder delivery or production database integration is established.
+
+## v0.6 evidence-linked workflow candidate (January 1, 2027)
+The prior installed v0.5 demonstration exported a readable fictional incident but
+allowed manually entered actor and location values absent from the reviewed text.
+The new schema v2 requires exact source statements selected in original order,
+per-statement attribution, exact field excerpts with evidence IDs, and category
+cue evidence. The mixed-language fictional mining fixture covers child labor,
+forced labor, physical and alleged sexual violence, suspected smuggling, mining
+abuse, intimidation and humanitarian needs. Date, affected-population and needs
+suggestions are verbatim, not estimated. This is a targeted regression, not an
+independent benchmark or a claim of factual verification.
+
+The optional writer is now a comparison-only draft; its text is not carried into
+exports. A separately authorized setup-only download for pinned
+Qwen/Qwen2.5-0.5B-Instruct is available, with upstream Apache-2.0 declared license
+and publisher-listed weights SHA-256 checked before private import.
+No actual writer download/inference, Swahili quality evaluation, or clean-device
+validation has been performed for v0.6 in the development workspace.
+
+Central synthetic intake validates schema and evidence link consistency, prioritizes
+urgent submissions, supports correction/rejection and separate editorial review,
+human resolution of token-overlap duplicate candidates, recipient-scoped approved
+alerts and revocation, and private Congo Evidence staging. A stale or unsupported
+field cannot be silently accepted. Source truth, semantic entailment, attribution,
+consent and safety remain human responsibilities. No remote service, stakeholder
+delivery, independently confirmed allegations or production integration established.

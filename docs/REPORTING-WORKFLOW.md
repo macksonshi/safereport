@@ -1,65 +1,56 @@
-# SafeReport 0.5 — safe incident preparation and intake
+# SafeReport 0.6: evidence-linked incident preparation
+Fictional data only. The design supports journalists and civil society documenting
+human rights abuses in conflict settings, mining and communities.
 
-SafeReport is an experimental open-source, offline-first reporting prototype from
-Vijana Africa. The design addresses journalists and civil society documenting human
-rights violations in armed conflict, mining areas and communities. Fictional data
-only until independent evaluation and security/safeguarding gates are passed.
+1. Use offline privacy review, choose masking or generalization, edit and recheck
+   the exact text. Acknowledge residual risks. Incident creation requires zero
+   detected direct identifiers (not proof of anonymity).
+2. Create an evidence-linked draft. Select exact statements and confirm source
+   attribution (firsthand, secondhand, document, mixed, unclear). Uncheck
+   identifying or irrelevant statements, including self-description. Sentences
+   containing redaction markers are omitted; if needed edit the proposed testimony
+   above to restore only approved non-identifying facts, then recheck and restart.
+3. Review automatic date, affected-person and needs suggestions with evidence IDs.
+   Use the cited suggestion or leave fields blank. Location and actor values are
+   permitted only when they occur in included statements. Never infer a count,
+   identity, affiliation or geography. Exact-word linkage is not semantic proof.
+4. Explicitly confirm categories; multiple categories may apply. Keywords can
+   match false positives or miss paraphrases. Determine whether the source really
+   reports the category. Do not conflate a mining-site mention with abuse.
+5. Optionally compare a local AI narrative via the separately provisioned writer.
+   It is never directly exported. AI may mistranslate, distort or invent claims.
+   Use review and exact evidence instead of trusting generated prose.
+6. Recheck incident fields, confirm each claim and safeguarding. Never include
+   survivor or child identifiers, precise safe locations, or unneeded source clues.
+   Direct findings or unsupported evidence block export. Remaining context
+   requires judgment. Output still retains language of each original statement.
+7. Export JSON v2, CSV, Markdown, TXT, native Word or branded PDF. Files are not
+   encrypted, and PDF may contain tool metadata. Copying or saving can leave traces.
+8. Explicitly opt into HTTPS transfer only to configured, authorized intake.
+   No automatic background transmission; no real endpoint is preconfigured.
 
-## Reporter workflow
+## Vijana Africa review and response
+Private SQLite demo intake validates payload consistency and assigns a receipt.
+Identical payloads deduplicate; similar reports become candidates (token Jaccard
+>=0.65 with shared category, recent 1,000 records, at least eight unique tokens).
+This is a heuristic with both misses and spurious matches, not a unique-event
+counter. Resolve candidate links manually; no automatic merges or deletions.
+The reviewer accepts a report, checks source attribution and evidence,
+safeguarding, privacy and unsupported allegations, then explicitly completes
+the editorial check. Request correction or reject when appropriate. Even after
+editorial check the incident is unverified. No alert or staging while newer
+duplicate links are unresolved. A scoped alert contains only category, urgency,
+timestamp, random alert ID and fictional/unverified marker. Revocation removes
+it from future feed results, not copies. Feed polls every five seconds while
+connected; no push delivery, external dispatch or emergency response.
 
-1. Enter a fictional testimony (English, French, Swahili or mixed). Review direct and
-   contextual findings, approve redactions/generalizations, and inspect exact output.
-2. Recheck exact output. Optional stricter testimony export blocks any detected direct
-   identifiers. The incident preparation path always requires zero detected direct
-   identifiers and explicit acknowledgment, not a guarantee of anonymity.
-3. Create extractive narrative draft (works without another model) from the exact
-   privacy-reviewed testimony. Complete sentences with placeholders are omitted to
-   avoid garbled fragments; original approved text is available for comparison.
-   Restore needed non-identifying facts manually, preserving first/secondhand
-   attribution, uncertainty and meaning. Categories, date and humanitarian-need
-   clues are suggestions, not classifications or verified factual claims.
-4. Optional local causal instruction model can draft/rephrase/translate the approved
-   testimony into the chosen UI language. It is not bundled, cannot be used until a
-   reviewed model pack exists, and does not provide automated translation accuracy or
-   factual verification. The generation prompt is not a security boundary.
-5. Choose categories and reporter-selected urgency. Include only approved coarse
-   geography; leave unknown dates, affected people, allegations and actors blank.
-   Sensitive category warnings require extra safeguarding review: consent, retaliation,
-   survivor/child safety, evidence handling, and whether any transfer is appropriate.
-   Do not name survivors, children or sources in the prepared report.
-6. Recheck all editable incident fields together using the selected detection mode.
-   Direct findings block incident export; contextual findings appear individually.
-   Acknowledge factual fidelity and residual risks manually after every change.
-7. Export reviewed testimony as TXT or structured incident as JSON, CSV, Markdown,
-   TXT, native DOCX or native PDF. PDF/DOCX export uses local native save, not a cloud
-   converter. Files are unencrypted, may retain clues, and copies may persist.
-8. Offline default: nothing transferred. Explicit native HTTPS transfer or separate
-   authenticated portal upload is an optional action for the reviewed JSON only.
+Congo Evidence receives a private staging export after editorial check and
+duplicate resolution; production ingestion and publication are NOT implemented.
+A real adapter, authorization and provenance policy require the actual platform
+schema and authorized hosting. Never upload synthetic records to the live corpus.
 
-## Intake and Congo Evidence
-
-The separate intake prototype stores synthetic submissions in a private SQLite DB,
-assigns a receipt and deduplicates identical payloads. Urgent pending records are
-prioritized; monitoring summaries count submitted reports, not distinct confirmed
-events/victims. Staff can reject or accept for editorial review. Approval of a
-category-only alert is a separate action, and the stakeholder feed never contains
-the testimony, title, location, incident date, actor or reporter's identity.
-
-Congo Evidence's existing continuous-intake workflow requires provenance, deduplication,
-gazetteer/date resolution and editorial/publication gates. The intake exports a private
-staging object for those reviewers rather than writing into the live corpus. All
-candidate objects are synthetic, unverified, and publication_eligible:false. Do not add
-these examples to Congo Evidence's production incidents.json or public research data.
-Unknowns and withheld locations must not be inferred or fabricated. Define and test a
-real adapter in the private Congo Evidence repository only after authorized reviewers
-approve the schema and deployment. Alert relevance and safe recipients require a
-human decision; real-time polling does not mean emergency dispatch.
-
-## Operational limitations
-
-Current code does not authenticate a reporter's identity, verify claims independently,
-establish anonymity, guarantee delivery while offline, encrypt the exported file or
-central DB, guarantee secure erasure, or supply a fully bundled, notarized installer.
-Production deployment requires institution-approved infrastructure, licensed models,
-clean-machine tests, independent multilingual evaluation, security audit, responsible
-disclosure and safeguarding policies. No real-world field use before those gates.
+Production blockers: independent security and multilingual evaluation,
+actual writer evaluation, encrypted data lifecycle, per-person auth/MFA,
+retention and access governance, independent safeguarding review, vetted
+stakeholder identities and transport threat model, live deployment and
+production integration. Do not deploy the demo for real vulnerable reporters.

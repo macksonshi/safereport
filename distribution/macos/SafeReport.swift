@@ -16,10 +16,27 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
     private var rulesID: String?
     private var stopping = false
     private var startupTimer: Timer?
+    private var setupProcess: Process?
+    private var clipboardStamp: Int?
+    private var uiLanguage: String = { let value=UserDefaults.standard.string(forKey:"uiLanguage") ?? "en";return ["en","fr","sw"].contains(value) ? value:"en" }()
+    private var runtime: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".safereport-ai/bin/python")
+    }
+    private var runtimeExists: Bool { FileManager.default.isExecutableFile(atPath: runtime.path) }
+    private func tr(_ en: String, _ fr: String, _ sw: String) -> String {
+        uiLanguage == "fr" ? fr : (uiLanguage == "sw" ? sw : en)
+    }
     private let status = NSTextField(labelWithString: "Checking the local runtime and model…")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let appMenu = NSMenu()
+        let setupItem = appMenu.addItem(withTitle: "Setup & Diagnostics…", action: #selector(requestSetup(_:)), keyEquivalent: "")
+        setupItem.target = self
+        let endItem = appMenu.addItem(withTitle: "End session…", action: #selector(endSession(_:)), keyEquivalent: "")
+        endItem.target = self
+        let clearItem = appMenu.addItem(withTitle: "Clear SafeReport clipboard…", action: #selector(clearClipboard(_:)), keyEquivalent: "")
+        clearItem.target = self
+        appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Quit SafeReport", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = NSMenu(title: "Edit")
         edit.addItem(withTitle: "Cut", action: Selector(("cut:")), keyEquivalent: "x")
@@ -51,12 +68,156 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         window.center()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        launch()
+        welcome()
+    }
+
+    // UI language is the only user preference persisted by the launcher.
+    private func welcome() {
+        let alert = NSAlert()
+        alert.messageText = "SafeReport · Vijana Africa"
+        alert.informativeText = "Experimental privacy review for fictional data only. Choose your language. Local AI requires a compatible runtime and verified model files."
+        let languages = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 250, height: 30))
+        languages.addItems(withTitles: ["English", "Français", "Kiswahili"])
+        languages.selectItem(at: ["en","fr","sw"].firstIndex(of: uiLanguage) ?? 0)
+        alert.accessoryView = languages
+        alert.addButton(withTitle: runtimeExists ? "Open SafeReport" : "Set up SafeReport")
+        alert.addButton(withTitle: "Setup & Diagnostics")
+        alert.addButton(withTitle: "Quit")
+        let response = alert.runModal()
+        uiLanguage = ["en","fr","sw"][max(0,languages.indexOfSelectedItem)]
+        UserDefaults.standard.set(uiLanguage,forKey:"uiLanguage")
+        if response == .alertThirdButtonReturn { NSApp.terminate(nil); return }
+        if response == .alertSecondButtonReturn || !runtimeExists { setup() }
+        else { launch() }
+    }
+    private func choice(_ title: String, _ detail: String, _ buttons: [String]) -> Int {
+        let a = NSAlert()
+        a.messageText = title
+        a.informativeText = detail
+        for b in buttons { a.addButton(withTitle:b) }
+        return a.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+    }
+    private func basePython() -> URL? {
+        for p in ["/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+                  "/opt/homebrew/bin/python3.12","/usr/local/bin/python3.12"] {
+            if FileManager.default.isExecutableFile(atPath:p) { return URL(fileURLWithPath:p) }
+        }
+        return nil
+    }
+    private func cleanEnvironment() -> [String:String] {
+        var e=ProcessInfo.processInfo.environment
+        for k in Array(e.keys) where k.hasPrefix("PYTHON") || k.hasPrefix("PIP_") || k.hasPrefix("HF_") || k.hasPrefix("HUGGINGFACE_") ||
+                ["http_proxy","https_proxy","all_proxy","no_proxy"].contains(k.lowercased()) { e.removeValue(forKey:k) }
+        e["PYTHONNOUSERSITE"]="1";e["PYTHONDONTWRITEBYTECODE"]="1"
+        e["HF_HUB_OFFLINE"]="1";e["TRANSFORMERS_OFFLINE"]="1";e["PIP_NO_INDEX"]="1"
+        return e
+    }
+    private func setup() {
+        guard !stopping else { return }
+        if runtimeExists {
+            runSetup(python:runtime,args:["diagnostics"],label:tr("Checking local files…","Vérification des fichiers…","Inakagua faili za ndani…")) { [weak self] ok,data in
+                guard let self=self else{return}
+                let report=(try? JSONSerialization.jsonObject(with:data)) as? [String:Any] ?? [:]
+                let version=report["python"] as? String ?? "unknown"
+                let packages=report["packages_present"] as? Bool == true
+                let state=report["model"] as? String ?? "unknown"
+                let modelText = state == "integrity_verified" ? self.tr("Manifest matched","Manifeste vérifié","Orodha imethibitishwa") :
+                    state == "missing" ? self.tr("Not installed","Non installé","Haijasakinishwa") : self.tr("Check required","Vérification nécessaire","Ukaguzi unahitajika")
+                let info=self.tr("Python: ","Python : ","Python: ")+version+"\n"+self.tr("AI packages: ","Paquets IA : ","Vifurushi vya AI: ")+(packages ? self.tr("Present","Présents","Vipo") : self.tr("Missing","Manquants","Havipo"))+"\n"+self.tr("Model: ","Modèle : ","Modeli: ")+modelText+"\n\n"+self.tr("Local manifest equality is not publisher authentication. Only fictional reports.","L’égalité du manifeste local ne garantit pas l’origine. Rapports fictifs uniquement.","Ulinganifu wa orodha ya ndani si uthibitisho wa chanzo. Ripoti za kubuni pekee.")
+                if !ok { self.notice(self.tr("Diagnostics unavailable","Diagnostic indisponible","Uchunguzi haupatikani"), self.tr("The local runtime could not be checked.","Le moteur local n’a pas pu être vérifié.","Huduma ya ndani haikuweza kukaguliwa.")) }
+                let n=self.choice(self.tr("Local setup & diagnostics","Configuration et diagnostic","Usanidi na uchunguzi"),info,
+                 [self.tr("Open SafeReport","Ouvrir SafeReport","Fungua SafeReport"),self.tr("Import AI dependency pack…","Importer les dépendances IA…","Ingiza vifurushi vya AI…"),self.tr("Import offline model…","Importer le modèle hors ligne…","Ingiza modeli ya nje ya mtandao…"),self.tr("Quit","Quitter","Ondoka")])
+                if n==0 { self.launch() }
+                else if n==1 { self.choosePack(model:false) }
+                else if n==2 { self.choosePack(model:true) }
+                else { NSApp.terminate(nil) }
+            }
+        } else if let python=basePython() {
+            let n=choice(tr("Create local runtime","Créer le moteur local","Unda huduma ya ndani"),
+             tr("Python 3.12 was found. SafeReport can create its own local environment without downloading anything. This does not install the AI model.","Python 3.12 est disponible. SafeReport peut créer un environnement local sans téléchargement. Le modèle IA n’est pas installé.","Python 3.12 imepatikana. SafeReport inaweza kuunda mazingira bila kupakua. Haisakinishi modeli ya AI."),
+             [tr("Create runtime","Créer le moteur","Unda huduma"),tr("Quit","Quitter","Ondoka")])
+            if n==0 { runSetup(python:python,args:["create-runtime"],label:tr("Creating local runtime…","Création du moteur local…","Inaunda huduma ya ndani…")) { [weak self] ok,_ in
+                guard let self=self else{return}
+                if ok { self.setup() } else { self.notice("Setup failed","An existing or unsupported runtime was not overwritten. Reopen after checking the Python installation.");NSApp.terminate(nil) }
+            }} else { NSApp.terminate(nil) }
+        } else {
+            let n=choice(tr("Install Python 3.12","Installer Python 3.12","Sakinisha Python 3.12"),
+             tr("Open Python’s official macOS downloads page in your browser. Install the Python 3.12 macOS installer, then return here and choose Check again. SafeReport does not fetch or install a runtime silently.","Ouvrez la page officielle de Python pour macOS. Installez Python 3.12 puis revenez et vérifiez à nouveau. Aucun téléchargement automatique.","Fungua ukurasa rasmi wa Python wa macOS. Sakinisha Python 3.12 kisha rudi na ukague tena. Hakuna upakuaji wa moja kwa moja."),
+             [tr("Open official Python page","Ouvrir la page officielle","Fungua ukurasa rasmi"),tr("Check again","Vérifier à nouveau","Kagua tena"),tr("Quit","Quitter","Ondoka")])
+            if n==0 {
+                if let url=URL(string:"https://www.python.org/downloads/macos/") { NSWorkspace.shared.open(url) }
+                let next=choice(tr("After installing Python","Après installation de Python","Baada ya kusakinisha Python"),
+                    tr("Complete the installer outside SafeReport, then check again.","Terminez l’installation puis vérifiez à nouveau.","Maliza kisakinishi kisha kagua tena."),
+                    [tr("Check again","Vérifier à nouveau","Kagua tena"),tr("Quit","Quitter","Ondoka")])
+                if next==0 { setup() } else { NSApp.terminate(nil) }
+            } else if n==1 { setup() } else { NSApp.terminate(nil) }
+        }
+    }
+    private func choosePack(model:Bool) {
+        let n=choice(model ? tr("Import reviewed offline model","Importer le modèle hors ligne vérifié","Ingiza modeli iliyokaguliwa") :
+                    tr("Import reviewed dependency pack","Importer les dépendances vérifiées","Ingiza vifurushi vilivyokaguliwa"),
+             model ? tr("Select a folder containing afroxlmr-large and afroxlmr-large.manifest.json. Confirm you reviewed the license and trust the source of the manifest. The model is copied locally and verified; no report data is sent anywhere.",
+                       "Sélectionnez le dossier contenant afroxlmr-large et son manifeste. Confirmez la vérification de la licence et de la source. Le modèle est copié localement et vérifié.",
+                       "Chagua folda yenye modeli na orodha yake. Thibitisha ukaguzi wa leseni na chanzo. Modeli inanakiliwa na kukaguliwa ndani.") :
+                      tr("Select a trusted folder containing requirements.lock and wheelhouse/. Exact pins and hashes are required. Packages are installed without internet access. Existing AI dependencies may be changed; use only a pack reviewed by the maintainer.",
+                         "Choisissez un dossier fiable contenant requirements.lock et wheelhouse/. Versions et hachages sont obligatoires. Installation sans internet.",
+                         "Chagua folda inayoaminika yenye requirements.lock na wheelhouse/. Matoleo na hash zinahitajika. Hakuna mtandao."),
+             [tr("I have reviewed the pack","J’ai vérifié le paquet","Nimekagua kifurushi"),tr("Cancel","Annuler","Ghairi")])
+        guard n==0 else { setup();return }
+        let picker=NSOpenPanel()
+        picker.canChooseDirectories=true;picker.canChooseFiles=false;picker.allowsMultipleSelection=false
+        guard picker.runModal() == .OK,let url=picker.url else { setup();return }
+        var args=[model ? "import-model":"install-wheels",url.path]
+        if model { args.append("--license-reviewed") }
+        runSetup(python:runtime,args:args,label:tr("Importing and verifying local files…","Importation et vérification des fichiers…","Inaingiza na kukagua faili za ndani…")) { [weak self] ok,_ in
+            guard let self=self else{return}
+            if !ok { self.notice(self.tr("Import failed","Échec de l’importation","Uingizaji umeshindwa"),self.tr("Check pack structure, hashes, compatible wheels, and existing destinations. Existing model files are not replaced automatically.","Vérifiez la structure, les hachages et les destinations. Le modèle existant n’est pas remplacé.","Kagua muundo, hash na mafaili yaliyopo. Modeli iliyopo haibadilishwi.") ) }
+            self.setup()
+        }
+    }
+    private func runSetup(python:URL,args:[String],label:String, completion:@escaping (Bool,Data)->Void) {
+        guard let script=Bundle.main.resourceURL?.appendingPathComponent("app/advanced/setup_runtime.py"),
+              FileManager.default.fileExists(atPath:script.path) else { completion(false,Data());return }
+        status.stringValue=label
+        let p=Process(), pipe=Pipe()
+        p.executableURL=python;p.arguments=["-u",script.path]+args;p.environment=cleanEnvironment()
+        p.standardInput=FileHandle.nullDevice;p.standardOutput=pipe;p.standardError=FileHandle.nullDevice
+        setupProcess=p
+        p.terminationHandler={ [weak self] child in
+            let data=pipe.fileHandleForReading.readDataToEndOfFile()
+            DispatchQueue.main.async {
+                guard let self=self,!self.stopping else{return}
+                self.setupProcess=nil
+                completion(child.terminationStatus==0,data)
+            }
+        }
+        do { try p.run();try? pipe.fileHandleForWriting.close() } catch { setupProcess=nil;completion(false,Data()) }
+    }
+    @objc private func requestSetup(_ sender:Any?) {
+        guard setupProcess?.isRunning != true else{return}
+        if service?.isRunning == true {
+            if choice(tr("End current session?","Terminer la session ?","Maliza kipindi?"),tr("Setup requires closing this session. Unsaved work will be lost. Relaunch SafeReport and choose Setup & Diagnostics.","La configuration nécessite de fermer la session. Les données non enregistrées seront perdues.","Usanidi unahitaji kufunga kipindi. Kazi isiyohifadhiwa itapotea."),[tr("Quit session","Quitter la session","Maliza kipindi"),tr("Cancel","Annuler","Ghairi")])==0 { NSApp.terminate(nil) }
+        } else { setup() }
+    }
+    @objc private func endSession(_ sender:Any?) {
+        if choice(tr("End session?","Terminer la session ?","Maliza kipindi?"),tr("Unsaved work will be discarded. Saved files and clipboard copies may persist. This is not secure erasure.","Les données non enregistrées seront perdues. Les fichiers et copies peuvent persister.","Kazi isiyohifadhiwa itafutwa. Faili na nakala zinaweza kubaki."),[tr("End and quit","Terminer et quitter","Maliza na ondoka"),tr("Cancel","Annuler","Ghairi")])==0{NSApp.terminate(nil)}
+    }
+    @objc private func clearClipboard(_ sender:Any?) {
+        let pb=NSPasteboard.general
+        guard let stamp=clipboardStamp,pb.changeCount==stamp else {
+            notice(tr("Clipboard unchanged","Presse-papiers inchangé","Ubao wa kunakili haujabadilishwa"),tr("No current clipboard content is tracked as a SafeReport copy.","Aucun contenu actuel n’est identifié comme copie SafeReport.","Hakuna nakala ya SafeReport inayofuatiliwa."));return
+        }
+        if choice(tr("Clear SafeReport copy?","Effacer la copie SafeReport ?","Futa nakala ya SafeReport?"),tr("Only the current clipboard will be cleared. Synced or saved copies may persist.","Seul le presse-papiers actuel sera effacé. Les copies peuvent persister.","Ubao wa kunakili pekee utafutwa. Nakala nyingine zinaweza kubaki."),[tr("Clear","Effacer","Futa"),tr("Cancel","Annuler","Ghairi")])==0 {
+            if pb.changeCount==stamp {pb.clearContents();clipboardStamp=nil}
+        }
+    }
+    func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply {
+        if setupProcess?.isRunning==true { notice("Setup in progress","Please wait for setup to finish before quitting.");return .terminateCancel }
+        return .terminateNow
     }
 
     private func launch() {
-        let python = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".safereport-ai/bin/python")
+        let python = runtime
         guard FileManager.default.isExecutableFile(atPath: python.path),
               let root = Bundle.main.resourceURL?.appendingPathComponent("app") else {
             fail("Local runtime not found", "SafeReport requires the existing ~/.safereport-ai Python environment. Follow the macOS README to prepare it. No downloads are started automatically.")
@@ -74,7 +235,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         p.currentDirectoryURL = root
         p.arguments = ["-u", script.path, "--desktop", "--port", "0"]
         // Avoid running arbitrary Python startup hooks from a caller's environment.
-        var environment = ProcessInfo.processInfo.environment
+        var environment = cleanEnvironment()
         for key in ["PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONUSERBASE", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY",
                     "http_proxy", "https_proxy", "all_proxy", "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"] {
             environment.removeValue(forKey: key)
@@ -146,7 +307,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        let script = "Object.defineProperty(window,'__SAFEREPORT_DESKTOP_SESSION__',{value:'\(token)',writable:false,configurable:false});"
+        let script = "Object.defineProperty(window,'__SAFEREPORT_DESKTOP_SESSION__',{value:'\(token)',writable:false,configurable:false});Object.defineProperty(window,'__SAFEREPORT_DESKTOP_LANGUAGE__',{value:'\(uiLanguage)',writable:false,configurable:false});"
         config.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(self, name: "safeReportExport")
         let rules: [[String: Any]] = [
@@ -219,6 +380,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         if action == "copy" {
             NSPasteboard.general.clearContents()
             if NSPasteboard.general.setString(text, forType: .string) {
+                clipboardStamp=NSPasteboard.general.changeCount
                 web?.evaluateJavaScript("window.dispatchEvent(new Event('safereport-copied'))", completionHandler: nil)
             } else { notice("Copy failed", "The clipboard could not be updated.") }
         } else if action == "save" {

@@ -15,3 +15,6 @@ Implemented: local API, model mode/status, fail-closed output reanalysis, qualit
 
 ## v0.3 macOS candidate
 User-reported v0.2 integrated browser and benchmark results are recorded in HRF technical evidence. The v0.3 Mac launcher and detection refinements are implemented as source with native build automation, not independently validated. Verify Apple Silicon native build/run, actual WebKit limitations, parent shutdown, native text export, real model long windows, and comparative results after the new code. No notarization, sandbox, signed public release or self-contained installers yet.
+
+## v0.4 distribution candidate
+Native installer source, original icon, guided setup, offline pack import and diagnostics, session actions, DMG builder and optional draft release workflow implemented. Test the actual DMG on Apple Silicon and Intel if distributing to both; verify an entirely fresh Python-less Mac workflow, native UI exports, offline dependency/model import, actual model load, and all security controls. Public signing/notarization, trusted artifact provenance, redistribution licensing, independent privacy evaluation and a field security audit remain open. No release publication is implied by source changes.

@@ -1,0 +1,22 @@
+SAFEREPORT 0.4.0 ALPHA CANDIDATE
+A Vijana Africa initiative
+
+1. Drag SafeReport.app into Applications.
+2. Open SafeReport. Choose English, Français or Kiswahili.
+3. If needed, follow Setup & Diagnostics. The app can direct you to the
+   official Python 3.12 installer, then prepare its own local environment.
+4. Standard mode works without transformer packages or model weights.
+   For advanced/hybrid modes, obtain a reviewed, platform-compatible
+   dependency wheelhouse and reviewed offline model pack from the
+   project maintainer. Import them using Setup & Diagnostics.
+5. Use only fictional reports. No guarantee of anonymity.
+6. Quit SafeReport to end the local service. Saved files and clipboard
+   copies may persist.
+
+This experimental disk image is not a self-contained runtime/model
+distribution. An ad-hoc-signed candidate is not Apple notarized and
+may be refused by Gatekeeper. Do not disable your Mac's security
+controls. Public distribution needs Developer ID signing, Apple
+notarization and independent evaluation/security verification.
+
+Project: https://github.com/macksonshi/safereport

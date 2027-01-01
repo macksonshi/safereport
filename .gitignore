@@ -10,3 +10,7 @@ reports/
 dist/
 *.dmg
 *.app/
+
+dist-v0.4/
+*-runtime-pack/
+*-model-pack/

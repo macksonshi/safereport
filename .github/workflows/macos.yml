@@ -1,5 +1,13 @@
-name: macOS candidate build
-on: [push, pull_request, workflow_dispatch]
+name: macOS DMG candidate build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      prepare_draft_release:
+        description: 'Prepare a draft prerelease after successful build and checks (not notarized)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -14,14 +22,39 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --test tests/*.test.mjs
-      - run: python security/test_service.py && python security/test_windows.py && python security/test_desktop_service.py
-      - name: Compile and verify native bundle
-        run: sh distribution/macos/build.sh "$RUNNER_TEMP/safereport"
-      - name: Archive ad-hoc signed source-runtime launcher
+      - run: python security/test_service.py && python security/test_windows.py && python security/test_desktop_service.py && python security/test_setup_runtime.py
+      - name: Compile and verify native bundle and DMG
+        run: sh distribution/macos/package-dmg.sh "$RUNNER_TEMP/safereport"
+      - name: Source ZIP
         run: |
-          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/safereport/SafeReport.app" "$RUNNER_TEMP/SafeReport-macOS-$(uname -m).zip"
-          shasum -a 256 "$RUNNER_TEMP"/SafeReport-macOS-*.zip
+          python distribution/package.py --output "$RUNNER_TEMP/safereport/SafeReport-0.4.0-alpha-source.zip"
+          cd "$RUNNER_TEMP/safereport"
+          shasum -a 256 SafeReport-0.4.0-alpha-source.zip > SafeReport-0.4.0-alpha-source.zip.sha256
+          shasum -a 256 -c ./*.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: SafeReport-macOS-candidate
-          path: ${{ runner.temp }}/SafeReport-macOS-*.zip
+          path: |
+            ${{ runner.temp }}/safereport/*.dmg
+            ${{ runner.temp }}/safereport/*.zip
+            ${{ runner.temp }}/safereport/*.sha256
+  draft-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.prepare_draft_release && github.ref == 'refs/heads/main'
+    needs: macos-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SafeReport-macOS-candidate
+          path: release
+      - name: Verify hashes and create draft candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum -c ./*.sha256
+          cd ..
+          gh release create v0.4.0-alpha release/* --target "$GITHUB_SHA" --draft --prerelease --title "SafeReport v0.4.0-alpha — macOS candidate" --notes-file distribution/macos/RELEASE-NOTES.md

@@ -16,7 +16,7 @@ export function analyze(text,lang,mode='auto'){
   const start=m.index+m[0].indexOf(sentence),end=start+sentence.length;
   const local=direct.filter(f=>f.start>=start&&f.end<=end).map(f=>({...f,start:f.start-start,end:f.end-start}));
   const masked=redact(sentence,local,lang);
-  const models=mode==='auto'||mode==='mixed'?supported:[mode];const categories=riskRules.filter(([,pattern])=>pattern.test(masked)).map(([category])=>category);const matched=models.filter(l=>contextualReview(masked,l).some(x=>x.flag));const nameOnly=/^(?:my name is|je m['’]appelle|jina langu ni)\s+\[(?:NAME|NOM|JINA)\]\s*[.!?]?$/iu.test(masked.trim());if(categories.length||(!nameOnly&&matched.length))contexts.push({start,end,sentence,categories,models:matched});
+  const models=mode==='auto'||mode==='mixed'?supported:[mode];const categories=riskRules.filter(([,pattern])=>pattern.test(masked)).map(([category])=>category);const matched=models.filter(l=>contextualReview(masked,l).some(x=>x.flag));const contactOnly=/^(?:my alias is|my profile is|mon pseudonyme est|mon profil est|jina langu la utani ni|akaunti yangu ni)\s+\[(?:ALIAS|PSEUDONYME|JINA MBADALA|SOCIAL HANDLE|PROFIL SOCIAL|AKAUNTI)\]\s*[.!?]?$/iu.test(masked.trim());const nameOnly=/^(?:my name is|je m['’]appelle|jina langu ni)\s+\[(?:NAME|NOM|JINA)\]\s*[.!?]?$/iu.test(masked.trim());if(categories.length||(!nameOnly&&!contactOnly&&matched.length))contexts.push({start,end,sentence,categories,models:matched});
  }
  return {direct,contexts,languageHint:languageHint(text)};
 }

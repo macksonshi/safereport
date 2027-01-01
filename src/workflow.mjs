@@ -2,7 +2,7 @@ import {review,redact} from './review.mjs';
 import {contextualReview} from './context-model.mjs';
 export function analyze(text,lang){
  const direct=review(text,lang).findings, contexts=[];
- for(const m of text.matchAll(/[^.!?\n]+(?:[.!?](?!\S)|$)|[^ \n]+/gu)){
+ for(const m of text.matchAll(/[^\n]+?(?:[.!?](?=\s|$)|(?=\n|$))/gu)){
   // Sentence boundaries inside email addresses are not treated as boundaries.
   const sentence=m[0].trim();if(!sentence)continue;
   const start=m.index+m[0].indexOf(sentence),end=start+sentence.length;

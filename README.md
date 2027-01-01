@@ -64,3 +64,5 @@ sh scripts/verify-integrated.sh
 Detailed synthetic error spans and metrics are written under ignored `reports/`. For the additional browser integration test install Python Playwright and Chromium while connected, then run `python security/integration_browser.py` (uses synthetic model responses, not weights). Test the actual service with Wi-Fi disconnected separately.
 
 See [portable packaging](distribution/README.md), [technical evidence](docs/HRF-TECHNICAL-EVIDENCE.md), [release gates](docs/RELEASE-GATES.md).
+
+For the real-model browser check with the existing Node Playwright installation, keep the service running in one terminal and execute `node security/browser-check.mjs --advanced` in another, preferably with Wi-Fi and other network connections disconnected. It exercises both advanced and hybrid modes, output editing/recheck, a simulated inference connection failure, and application request/storage monitoring. No model quality assertion is inferred from this smoke check.

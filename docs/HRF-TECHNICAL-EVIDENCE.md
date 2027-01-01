@@ -30,3 +30,18 @@ Owner reports the application built/installed and launched on a MacBook Air (mac
 
 ## v0.4 distribution candidate
 Implemented native setup/onboarding, offline pack import, runtime detection and guided creation, reviewed hash-pinned wheelhouse preparation, local model import validation and diagnostics, original generated icon, DMG packaging and verification commands, explicit session-ending and clipboard clearing, and optional GitHub draft prerelease automation. Tests of setup validation use synthetic files. macOS target build, DMG verification, first-run clean-machine package installation, Developer ID signing/notarization, native security tests and independent assessment remain required. No Python, wheels or weights bundled; no downloadable DMG or GitHub draft is claimed before a successful native build/workflow. A user-reported installed v0.3 app is not evidence of v0.4 clean-machine success.
+
+## v0.5 reporting and intake candidate
+Owner's v0.4 screenshot showed native setup diagnostics with Python 3.12.16, AI
+packages present and local NER manifest matched. An actual fictional multilingual
+test reported 6 direct findings, 10 contextual warnings (including redundant
+contact warnings), and successful TXT export with 4 residual contextual risks.
+The exact fixture is now a regression: 7 complete direct spans and 6 substantive
+contextual spans in a test with synthetic NER findings (not real model accuracy).
+The release adds editable extractive reporting, optional local generative adapter,
+explicit human category and factual review, residual findings, structured/print
+exports, separate authenticated SQLite intake, private review/summary and
+category-only approved alert feed, and Congo Evidence staging contract. Testing
+uses fictional fixtures and injected inference responses; no real writer checkpoint,
+clean-device distribution, independent accuracy/security validation, live central
+server, stakeholder delivery or production database integration is established.

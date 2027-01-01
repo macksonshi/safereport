@@ -3,7 +3,7 @@ set -eu
 [ "$(uname -s)" = Darwin ] || { echo "Build on macOS with Apple Command Line Tools." >&2; exit 1; }
 root=$(CDPATH= cd "$(dirname "$0")/../.." && pwd)
 xcrun --find swiftc >/dev/null || { echo "Install Apple Command Line Tools: xcode-select --install" >&2; exit 1; }
-out="${1:-$root/dist-v0.4}"
+out="${1:-$root/dist-v0.5}"
 mkdir -p "$out"
 out=$(CDPATH= cd "$out" && pwd)
 app="$out/SafeReport.app"
@@ -19,7 +19,7 @@ xcrun swiftc -swift-version 5 -O -target "$arch-apple-macosx12.0" \
   -framework AppKit -framework WebKit -framework UniformTypeIdentifiers \
   "$root/distribution/macos/SafeReport.swift" -o "$bundle/Contents/MacOS/SafeReport"
 # Explicit allowlist, never package reports, local weights, virtual environment or credentials.
-for f in index.html LICENSE PRIVACY.md SECURITY.md THREAT_MODEL.md src/app.mjs src/style.css src/review.mjs src/workflow.mjs src/context-model.mjs src/local-ai.mjs advanced/hybrid.mjs advanced/combined-risk.mjs advanced/server.py advanced/local_ner.py; do
+for f in index.html LICENSE PRIVACY.md SECURITY.md THREAT_MODEL.md src/app.mjs src/style.css src/review.mjs src/workflow.mjs src/context-model.mjs src/local-ai.mjs src/reporting.mjs src/reporting-ui.mjs src/docx.mjs advanced/hybrid.mjs advanced/combined-risk.mjs advanced/server.py advanced/local_ner.py advanced/local_writer.py; do
   cp "$root/$f" "$bundle/Contents/Resources/app/$f"
 done
 cp "$root/distribution/macos/setup_runtime.py" "$bundle/Contents/Resources/app/advanced/setup_runtime.py"

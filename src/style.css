@@ -4,3 +4,8 @@
 
 
 #engineLabel{display:block;margin:12px 0 6px}#engine{width:100%;max-width:100%;min-height:44px}#modelStatus{margin:10px 0}#checkModel{margin-bottom:12px}.clues{font-size:13px;margin:8px 0;padding-left:20px;color:#47635b}
+
+#reportingPanel{border-top:4px solid #17594b}#incidentFields label{display:block;margin-top:12px}#incidentFields input{width:100%;font:inherit;padding:10px;border:1px solid #91aaa2;border-radius:8px}fieldset{border:1px solid #cbdad5;margin:16px 0;border-radius:8px}.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px}.categories label{font-weight:500;font-size:14px}.residual{font-size:14px;color:#78350f;overflow-wrap:anywhere;padding-left:22px}.residual:empty{display:none}#safeguardWarning:not(:empty){background:#fff3d6;padding:12px;border-radius:6px}#incidentEditor .actions label{flex:1;min-width:160px}#incidentEditor .actions label select{display:block;width:100%}
+.categories label.suggested{background:#fff3d6;border-radius:6px;padding:4px}.categories label.suggested::after{content:" •";color:#a86c0b}
+
+#sourceReference{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f5;padding:12px;border-radius:8px;max-height:320px;overflow:auto}details summary{cursor:pointer;font-weight:600}

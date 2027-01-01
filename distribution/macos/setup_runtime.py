@@ -88,11 +88,15 @@ def verify_model(root, manifest):
     if any(p.suffix in {".bin",".pkl",".pickle",".pt",".py",".so",".dylib",".exe"} for p in root.rglob("*") if p.is_file()):
         raise ValueError("Unsafe model package file type")
 
-def import_model(pack):
-    source=pack/"afroxlmr-large"
-    manifest=pack/"afroxlmr-large.manifest.json"
+def import_model(pack, writer=False):
+    name="report-writer" if writer else "afroxlmr-large"
+    target=MODEL_ROOT/name if writer else MODEL
+    target_manifest=MODEL_ROOT/(name+".manifest.json") if writer else MANIFEST
+    provenance=MODEL_ROOT/(name+".provenance.json") if writer else PROVENANCE
+    source=pack/name
+    manifest=pack/(name+".manifest.json")
     verify_model(source,manifest)
-    if any(x.exists() or x.is_symlink() for x in (MODEL,MANIFEST,PROVENANCE)):
+    if any(x.exists() or x.is_symlink() for x in (target,target_manifest,provenance)):
         raise ValueError("Model already exists; existing files are not overwritten")
     MODEL_ROOT.mkdir(mode=0o700,parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".model-stage-",dir=MODEL_ROOT) as tmp:
@@ -101,13 +105,13 @@ def import_model(pack):
         shutil.copyfile(manifest,stage/"manifest")
         verify_model(stage/"model",stage/"manifest")
         # Re-check after copying and move only confirmed exact bytes.
-        if any(x.exists() or x.is_symlink() for x in (MODEL,MANIFEST,PROVENANCE)):
+        if any(x.exists() or x.is_symlink() for x in (target,target_manifest,provenance)):
             raise ValueError("Model destination occupied")
         installed=[]
         try:
-            (stage/"model").rename(MODEL);installed.append(MODEL)
-            (stage/"manifest").rename(MANIFEST);installed.append(MANIFEST)
-            PROVENANCE.write_text(json.dumps({"source":"user-selected offline pack","manifest":"local SHA-256 verification, not publisher authentication","license_review_attested":True},indent=2));installed.append(PROVENANCE)
+            (stage/"model").rename(target);installed.append(target)
+            (stage/"manifest").rename(target_manifest);installed.append(target_manifest)
+            provenance.write_text(json.dumps({"source":"user-selected offline pack","manifest":"local SHA-256 verification, not publisher authentication","license_review_attested":True},indent=2));installed.append(provenance)
         except Exception:
             for p in reversed(installed):
                 if p.is_dir():shutil.rmtree(p)
@@ -122,7 +126,12 @@ def diagnostics():
             model="integrity_verified"
         except Exception:
             model="integrity_failed"
-    return {"python":f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
+    writer="missing"
+    if (MODEL_ROOT/"report-writer").exists() or (MODEL_ROOT/"report-writer.manifest.json").exists():
+        try:
+            verify_model(MODEL_ROOT/"report-writer",MODEL_ROOT/"report-writer.manifest.json");writer="integrity_verified"
+        except Exception:writer="integrity_failed"
+    return {"writer":writer,"python":f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
             "runtime_supported":sys.version_info[:2]==(3,12),
             "packages_present":all(importlib.util.find_spec(x) is not None for x in PACKAGES),
             "model":model, "provenance_record_present":PROVENANCE.is_file(),
@@ -135,12 +144,13 @@ def main():
     modes.add_parser("create-runtime")
     ip=modes.add_parser("install-wheels");ip.add_argument("folder",type=Path)
     mp=modes.add_parser("import-model");mp.add_argument("folder",type=Path);mp.add_argument("--license-reviewed",action="store_true",required=True)
+    wp=modes.add_parser("import-writer");wp.add_argument("folder",type=Path);wp.add_argument("--license-reviewed",action="store_true",required=True)
     a=p.parse_args()
     try:
         if a.action=="diagnostics":print(json.dumps(diagnostics()),flush=True)
         elif a.action=="create-runtime":local_runtime()
         elif a.action=="install-wheels":install_pack(a.folder)
-        elif a.action=="import-model":import_model(a.folder)
+        elif a.action in {"import-model","import-writer"}:import_model(a.folder,writer=a.action=="import-writer")
         return 0
     except Exception:
         # Deliberately avoid reporting filesystem names, credentials, or library exceptions.

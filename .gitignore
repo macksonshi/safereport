@@ -14,3 +14,7 @@ dist/
 dist-v0.4/
 *-runtime-pack/
 *-model-pack/
+
+/dist-v0.5/
+*.sqlite
+*.sqlite-*

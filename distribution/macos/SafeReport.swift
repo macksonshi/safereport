@@ -2,9 +2,15 @@ import AppKit
 import WebKit
 import UniformTypeIdentifiers
 import Foundation
+import CoreText
+import CoreGraphics
 
 // Native candidate: an ephemeral WKWebView over a per-launch loopback service.
 // The external Python environment & checkpoint are deliberately not embedded.
+// Reject redirects: the report must only go to the exact operator-selected endpoint.
+final class NoRedirect: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
+}
 final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var window: NSWindow!
     private var web: WKWebView?
@@ -123,13 +129,15 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
                 let state=report["model"] as? String ?? "unknown"
                 let modelText = state == "integrity_verified" ? self.tr("Manifest matched","Manifeste vérifié","Orodha imethibitishwa") :
                     state == "missing" ? self.tr("Not installed","Non installé","Haijasakinishwa") : self.tr("Check required","Vérification nécessaire","Ukaguzi unahitajika")
-                let info=self.tr("Python: ","Python : ","Python: ")+version+"\n"+self.tr("AI packages: ","Paquets IA : ","Vifurushi vya AI: ")+(packages ? self.tr("Present","Présents","Vipo") : self.tr("Missing","Manquants","Havipo"))+"\n"+self.tr("Model: ","Modèle : ","Modeli: ")+modelText+"\n\n"+self.tr("Local manifest equality is not publisher authentication. Only fictional reports.","L’égalité du manifeste local ne garantit pas l’origine. Rapports fictifs uniquement.","Ulinganifu wa orodha ya ndani si uthibitisho wa chanzo. Ripoti za kubuni pekee.")
+                let writerState=report["writer"] as? String ?? "missing"
+                let info=self.tr("Python: ","Python : ","Python: ")+version+"\n"+self.tr("AI packages: ","Paquets IA : ","Vifurushi vya AI: ")+(packages ? self.tr("Present","Présents","Vipo") : self.tr("Missing","Manquants","Havipo"))+"\n"+self.tr("Model: ","Modèle : ","Modeli: ")+modelText+"\n"+self.tr("Report writer: ","Rédaction IA : ","Mwandishi wa AI: ")+(writerState=="integrity_verified" ? self.tr("Manifest matched","Manifeste vérifié","Orodha imethibitishwa") : self.tr("Not installed or check required","Non installé ou vérification requise","Haijasakinishwa au inahitaji ukaguzi"))+"\n\n"+self.tr("Local manifest equality is not publisher authentication. Only fictional reports.","L’égalité du manifeste local ne garantit pas l’origine. Rapports fictifs uniquement.","Ulinganifu wa orodha ya ndani si uthibitisho wa chanzo. Ripoti za kubuni pekee.")
                 if !ok { self.notice(self.tr("Diagnostics unavailable","Diagnostic indisponible","Uchunguzi haupatikani"), self.tr("The local runtime could not be checked.","Le moteur local n’a pas pu être vérifié.","Huduma ya ndani haikuweza kukaguliwa.")) }
                 let n=self.choice(self.tr("Local setup & diagnostics","Configuration et diagnostic","Usanidi na uchunguzi"),info,
-                 [self.tr("Open SafeReport","Ouvrir SafeReport","Fungua SafeReport"),self.tr("Import AI dependency pack…","Importer les dépendances IA…","Ingiza vifurushi vya AI…"),self.tr("Import offline model…","Importer le modèle hors ligne…","Ingiza modeli ya nje ya mtandao…"),self.tr("Quit","Quitter","Ondoka")])
+                 [self.tr("Open SafeReport","Ouvrir SafeReport","Fungua SafeReport"),self.tr("Import AI dependency pack…","Importer les dépendances IA…","Ingiza vifurushi vya AI…"),self.tr("Import offline model…","Importer le modèle hors ligne…","Ingiza modeli ya nje ya mtandao…"),self.tr("Import optional AI writer…","Importer le modèle de rédaction…","Ingiza modeli ya uandishi…"),self.tr("Quit","Quitter","Ondoka")])
                 if n==0 { self.launch() }
                 else if n==1 { self.choosePack(model:false) }
                 else if n==2 { self.choosePack(model:true) }
+                else if n==3 { self.choosePack(model:true,writer:true) }
                 else { NSApp.terminate(nil) }
             }
         } else if let python=basePython() {
@@ -153,10 +161,10 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
             } else if n==1 { setup() } else { NSApp.terminate(nil) }
         }
     }
-    private func choosePack(model:Bool) {
+    private func choosePack(model:Bool,writer:Bool=false) {
         let n=choice(model ? tr("Import reviewed offline model","Importer le modèle hors ligne vérifié","Ingiza modeli iliyokaguliwa") :
                     tr("Import reviewed dependency pack","Importer les dépendances vérifiées","Ingiza vifurushi vilivyokaguliwa"),
-             model ? tr("Select a folder containing afroxlmr-large and afroxlmr-large.manifest.json. Confirm you reviewed the license and trust the source of the manifest. The model is copied locally and verified; no report data is sent anywhere.",
+             writer ? tr("Select a reviewed local writer pack containing report-writer and report-writer.manifest.json. Confirm the license and manifest source. AI drafts can be inaccurate.","Sélectionnez le paquet report-writer et son manifeste. Confirmez la licence et la source. Les brouillons peuvent être inexacts.","Chagua kifurushi report-writer na orodha yake. Thibitisha leseni na chanzo. Rasimu zinaweza kuwa na makosa.") : model ? tr("Select a folder containing afroxlmr-large and afroxlmr-large.manifest.json. Confirm you reviewed the license and trust the source of the manifest. The model is copied locally and verified; no report data is sent anywhere.",
                        "Sélectionnez le dossier contenant afroxlmr-large et son manifeste. Confirmez la vérification de la licence et de la source. Le modèle est copié localement et vérifié.",
                        "Chagua folda yenye modeli na orodha yake. Thibitisha ukaguzi wa leseni na chanzo. Modeli inanakiliwa na kukaguliwa ndani.") :
                       tr("Select a trusted folder containing requirements.lock and wheelhouse/. Exact pins and hashes are required. Packages are installed without internet access. Existing AI dependencies may be changed; use only a pack reviewed by the maintainer.",
@@ -167,7 +175,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         let picker=NSOpenPanel()
         picker.canChooseDirectories=true;picker.canChooseFiles=false;picker.allowsMultipleSelection=false
         guard picker.runModal() == .OK,let url=picker.url else { setup();return }
-        var args=[model ? "import-model":"install-wheels",url.path]
+        var args=[writer ? "import-writer" : model ? "import-model":"install-wheels",url.path]
         if model { args.append("--license-reviewed") }
         runSetup(python:runtime,args:args,label:tr("Importing and verifying local files…","Importation et vérification des fichiers…","Inaingiza na kukagua faili za ndani…")) { [weak self] ok,_ in
             guard let self=self else{return}
@@ -376,25 +384,94 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
               message.webView === web,
               let body = message.body as? [String: Any], body.count == 2,
               let action = body["action"] as? String, let text = body["text"] as? String,
-              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, text.utf8.count <= 65536 else { return }
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, text.utf8.count <= 262144 else { return }
         if action == "copy" {
             NSPasteboard.general.clearContents()
             if NSPasteboard.general.setString(text, forType: .string) {
                 clipboardStamp=NSPasteboard.general.changeCount
                 web?.evaluateJavaScript("window.dispatchEvent(new Event('safereport-copied'))", completionHandler: nil)
             } else { notice("Copy failed", "The clipboard could not be updated.") }
-        } else if action == "save" {
+        } else if action == "submit-reviewed" {
+            submitReviewed(text)
+        } else if action == "save" || ["save-json","save-csv","save-md","save-txt","save-docx","save-pdf"].contains(action) {
+            let ext = action == "save" ? "txt" : String(action.dropFirst(5))
             let panel = NSSavePanel()
-            panel.allowedContentTypes = [.plainText]
-            panel.nameFieldStringValue = "safereport-fictional.txt"
-            panel.message = "Exported text is not encrypted and copies may persist."
+            panel.allowedContentTypes = [UTType(filenameExtension:ext) ?? .data]
+            panel.nameFieldStringValue = action == "save" ? "safereport-fictional.txt" : "safereport-fictional-incident."+ext
+            panel.message = "Exported files are not encrypted and copies may persist."
             panel.beginSheetModal(for: window) { [weak self] response in
                 guard response == .OK, let url = panel.url else { return }
-                do { try text.write(to: url, atomically: true, encoding: .utf8) }
-                catch { self?.notice("Save failed", "The file could not be written.") }
+                do {
+                    if ext == "docx" {
+                        guard let bytes=Data(base64Encoded:text),bytes.count<196608,bytes.starts(with:[0x50,0x4b,0x03,0x04]) else { throw CocoaError(.fileWriteInapplicableStringEncoding) }
+                        try bytes.write(to:url,options:.atomic)
+                    } else if ext == "pdf" {
+                        guard let bytes=self?.makePDF(text) else {throw CocoaError(.fileWriteUnknown)}
+                        try bytes.write(to:url,options:.atomic)
+                    } else { try text.write(to:url,atomically:true,encoding:.utf8) }
+                } catch { self?.notice("Save failed", "The file could not be written.") }
             }
         }
     }
+    private func submitReviewed(_ text:String) {
+        guard text.utf8.count<=65536,let raw=text.data(using:.utf8),
+              let obj=(try? JSONSerialization.jsonObject(with:raw)) as? [String:Any],
+              obj["schema"] as? String == "org.vijanaafrica.safereport.incident.v1",
+              obj["synthetic"] as? Bool == true else {return}
+        let a=NSAlert()
+        a.messageText=tr("Submit fictional incident online?","Envoyer un incident fictif en ligne ?","Tuma tukio la kubuni mtandaoni?")
+        a.informativeText=tr("Only this reviewed JSON will be transmitted. The recipient and network may learn your IP address and timing. Verify the intake address through a trusted channel. No automatic submission, no emergency response.","Seul ce JSON vérifié sera transmis. Le destinataire et le réseau peuvent connaître votre adresse IP et l’heure. Vérifiez l’adresse par un canal fiable. Aucun envoi automatique.","JSON hii iliyokaguliwa pekee itatumwa. Mpokeaji na mtandao wanaweza kujua anwani ya IP na muda. Thibitisha anwani kupitia njia inayoaminika.")
+        let address=NSTextField(frame:NSRect(x:0,y:44,width:360,height:24));address.placeholderString="https://…/api/incidents"
+        let token=NSSecureTextField(frame:NSRect(x:0,y:8,width:360,height:24));token.placeholderString=tr("Assigned intake access token","Jeton d’accès attribué","Tokeni ya ufikiaji")
+        let view=NSView(frame:NSRect(x:0,y:0,width:360,height:76));view.addSubview(address);view.addSubview(token);a.accessoryView=view
+        a.addButton(withTitle:tr("Authorize transfer","Autoriser l’envoi","Idhinisha kutuma"));a.addButton(withTitle:tr("Cancel","Annuler","Ghairi"))
+        guard a.runModal() == .alertFirstButtonReturn else {return}
+        let credential=token.stringValue;token.stringValue=""
+        guard let parts=URLComponents(string:address.stringValue),parts.scheme?.lowercased()=="https",parts.host != nil,parts.user==nil,parts.password==nil,parts.query==nil,parts.fragment==nil,parts.path=="/api/incidents",let url=parts.url,
+              credential.range(of:"^[A-Za-z0-9_-]{32,256}$",options:.regularExpression) != nil else {
+            notice("Invalid intake details","Use the assigned HTTPS intake endpoint ending in /api/incidents and its access token.");return
+        }
+        var request=URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:20)
+        request.httpMethod="POST";request.httpBody=raw
+        request.setValue("application/json",forHTTPHeaderField:"Content-Type")
+        request.setValue("Bearer "+credential,forHTTPHeaderField:"Authorization")
+        let configuration=URLSessionConfiguration.ephemeral
+        configuration.httpShouldSetCookies=false;configuration.httpCookieStorage=nil;configuration.urlCache=nil;configuration.urlCredentialStorage=nil
+        let session=URLSession(configuration:configuration,delegate:NoRedirect(),delegateQueue:nil)
+        session.dataTask(with:request) { [weak self] data,response,error in
+            session.finishTasksAndInvalidate()
+            let receipt:String? = {
+                guard error==nil, let http=response as? HTTPURLResponse,http.statusCode==200,let data=data,data.count<4096,
+                      let json=(try? JSONSerialization.jsonObject(with:data)) as? [String:Any],let value=json["receipt"] as? String,UUID(uuidString:value) != nil else {return nil}
+                return value
+            }()
+            DispatchQueue.main.async { [weak self] in
+                if let receipt=receipt {self?.notice("Intake receipt",receipt+" — submitted for review; not independently verified.")}
+                else {self?.notice("Submission outcome unknown","No valid receipt received. Check the intake queue before retrying; the service deduplicates identical payloads.")}
+            }
+        }.resume()
+    }
+    private func makePDF(_ text:String) -> Data? {
+        let data=NSMutableData()
+        guard let consumer=CGDataConsumer(data:data as CFMutableData) else {return nil}
+        var media=CGRect(x:0,y:0,width:612,height:792)
+        guard let pdf=CGContext(consumer:consumer,mediaBox:&media,nil) else {return nil}
+        let style=NSMutableParagraphStyle();style.lineSpacing=3
+        let attributed=NSAttributedString(string:text,attributes:[.font:NSFont.systemFont(ofSize:12),.foregroundColor:NSColor.black,.paragraphStyle:style])
+        let setter=CTFramesetterCreateWithAttributedString(attributed as CFAttributedString)
+        let path=CGPath(rect:CGRect(x:54,y:54,width:504,height:684),transform:nil)
+        var offset=0,pages=0
+        while offset<attributed.length && pages<100 {
+            pdf.beginPDFPage(nil);pdf.textMatrix = .identity
+            let frame=CTFramesetterCreateFrame(setter,CFRange(location:offset,length:0),path,nil)
+            let length=CTFrameGetVisibleStringRange(frame).length
+            if length<=0 {pdf.endPDFPage();pdf.closePDF();return nil}
+            CTFrameDraw(frame,pdf);pdf.endPDFPage();offset+=length;pages+=1
+        }
+        pdf.closePDF()
+        return offset==attributed.length ? data as Data : nil
+    }
+
     private func notice(_ title: String, _ detail: String) {
         let alert = NSAlert()
         alert.messageText = title

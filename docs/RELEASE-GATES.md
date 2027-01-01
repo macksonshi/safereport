@@ -18,3 +18,14 @@ User-reported v0.2 integrated browser and benchmark results are recorded in HRF 
 
 ## v0.4 distribution candidate
 Native installer source, original icon, guided setup, offline pack import and diagnostics, session actions, DMG builder and optional draft release workflow implemented. Test the actual DMG on Apple Silicon and Intel if distributing to both; verify an entirely fresh Python-less Mac workflow, native UI exports, offline dependency/model import, actual model load, and all security controls. Public signing/notarization, trusted artifact provenance, redistribution licensing, independent privacy evaluation and a field security audit remain open. No release publication is implied by source changes.
+
+## v0.5 reporting and central intake candidate
+Functional gates: synthetic regression of complete ID/address spans, redundant contact
+suppression, extractive evidence preservation, editable fields, export locking and
+re-analysis, structured schema, native compilation and packaging, role separation,
+duplicate receipts, review transitions, monitoring summary and reduced alert payload.
+Still open: actual local writer checkpoint/license/latency and multilingual factual
+evaluation, native PDF/DOCX/HTTPS runtime tests, independent reconstruction/privacy
+review, audited central hosting and safeguarding process, recipient authorization
+and delivery monitoring, private Congo Evidence production adapter, Apple Developer
+ID notarization, standalone offline runtime and model packaging. No field use.

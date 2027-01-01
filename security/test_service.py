@@ -75,6 +75,26 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(self.post("fictional")[0],503)
         finally:
             self.server.model=model
+    def test_writer_endpoint(self):
+        class Writer:
+            available=True
+            def draft(self,text,language):
+                if text=="FAIL":raise RuntimeError("private failure")
+                return "Fictional reviewed draft."
+        original=self.server.writer
+        headers={"Origin":self.server.origin,"Content-Type":"application/json","X-SafeReport":"1"}
+        def call(text,language="en",**extra):
+            return self.request("POST","/api/draft",json.dumps(dict(text=text,language=language,**extra)),headers)
+        try:
+            self.assertEqual(call("Test")[0],503)
+            self.server.writer=Writer()
+            self.assertTrue(json.loads(self.request("GET","/api/status")[2])["writer_available"])
+            status,_,body=call("Test");self.assertEqual(status,200)
+            self.assertEqual(json.loads(body)["draft"],"Fictional reviewed draft.")
+            self.assertEqual(call("Test","xx")[0],400)
+            self.assertEqual(call("Test",original_text="not permitted")[0],400)
+            status,_,body=call("FAIL");self.assertEqual(status,500);self.assertNotIn(b"private failure",body)
+        finally:self.server.writer=original
     def test_model_integrity(self):
         with tempfile.TemporaryDirectory() as folder:
             root=pathlib.Path(folder)/"model";root.mkdir()

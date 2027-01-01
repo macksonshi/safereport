@@ -62,3 +62,6 @@ The app's session menu includes end session and clear current SafeReport clipboa
 
 ### GitHub draft release
 On GitHub Actions, the **macOS DMG candidate build** attempts the native compile, tests, DMG verification, source packaging and SHA-256 checks. It uploads artifacts. After review, run the workflow manually on main with **prepare_draft_release** checked; a successful build creates an unpublished draft prerelease with the DMG, source ZIP, checksums and release notes. Review clean-device evidence and signing before publishing. No model or runtime weights are included. If the repo restricts write workflows, the draft step may require repository-owner approval/settings.
+
+## v0.5 candidate
+Build with `sh distribution/macos/package-dmg.sh` and open `dist-v0.5`. Existing runtime and NER are reused. Native PDF/DOCX and explicit HTTPS transfer require native runtime verification. Optional writer packs remain separate; see the root README and reporting workflow. Central intake is a separate fictional demo.

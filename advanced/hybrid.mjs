@@ -1,4 +1,5 @@
-import {analyze} from '../src/workflow.mjs';
+import {analyze,identifierOnly} from '../src/workflow.mjs';
+import {redact} from '../src/review.mjs';
 // Python offsets count Unicode code points; JavaScript indexes UTF-16 units.
 const types={PER:'name',PERSON:'name',LOC:'location',LOCATION:'location',GPE:'location',
  ORG:'organization',ORGANIZATION:'organization',DATE:'date',MISC:'misc'};
@@ -32,7 +33,11 @@ export function hybridAnalyze(text,lang,entities,mode='hybrid',reportLang='auto'
  const merged=[];
  for(const f of direct){const last=merged.at(-1);if(last&&f.start<last.end){last.end=Math.max(last.end,f.end);if(last.type!==f.type)last.type='identifier';last.source='combined';}else merged.push({...f});}
  // Do not repeat a model clue wholly covered by an already masked direct identifier.
- for(const c of modelContexts)if(!merged.some(f=>f.start<=c.start&&f.end>=c.end))contexts.push(c);
+ for(const c of modelContexts)if(!merged.some(f=>f.start<=c.start&&f.end>=c.end)){
+   const sentence=[...text.matchAll(/[^\n]+?(?:[.!?](?=\s|$)|(?=\n|$))/gu)].find(m=>m.index<=c.start&&m.index+m[0].length>=c.end);
+   if(sentence){const left=sentence.index,local=merged.filter(f=>f.start>=left&&f.end<=left+sentence[0].length).map(f=>({...f,start:f.start-left,end:f.end-left}));if(identifierOnly(redact(sentence[0],local,lang)))continue;}
+   contexts.push(c);
+ }
  contexts.sort((a,b)=>a.start-b.start||b.end-a.end);
  const distinct=[];
  for(const c of contexts){

@@ -84,3 +84,27 @@ The v0.3 candidate also repairs touching name fragments within a Unicode word, r
 
 ## v0.4.0-alpha: macOS DMG candidate
 Build on your Mac using `sh distribution/macos/package-dmg.sh` then `open dist-v0.4`. The DMG includes a drag-to-Applications link, local onboarding and original icon. The application can assist with the official Python 3.12 installer, create a local environment, import hash-pinned offline wheelhouse and authorized model packs, display diagnostics, and clear its own most recent clipboard copy. Existing runtime/model files can be reused. No automatic unreviewed model or dependency downloads. See [macOS distribution and setup](distribution/macos/README.md). The DMG excludes the external Python runtime and model weights and requires platform verification; not a self-contained/notarized public installer. GitHub Actions can create a draft prerelease after successful native build.
+
+## v0.5.0-alpha: reporting and Vijana Africa intake candidate
+The new reporting workflow prepares an editable extractive narrative and structured
+incident record after exact privacy recheck. Optional locally installed generative
+model supports draft/translation assistance; it is not bundled or accuracy-validated.
+Report abuse in conflict, mining and communities using confirmed categories for child
+labor, forced labor, sexual violence, displacement, smuggling and others. Preserve
+uncertainty and source attribution; never infer missing facts. Recheck every edited
+field, review residual clues, then choose JSON/CSV/Markdown/TXT or macOS PDF/DOCX.
+The app remains offline by default. Explicit HTTPS submission or portal upload uses
+the separately configured [fictional intake service](intake/README.md) with receipt,
+private review queue, monitoring counts and operator-approved category-only alert
+feed. [Congo Evidence staging contract](docs/INCIDENT-SCHEMA.md) is not a live import.
+Read [the reporting workflow](docs/REPORTING-WORKFLOW.md) and release gates. No real
+reports, automatic public publishing or stakeholder notifications.
+
+Existing Mac: quit SafeReport, pull main, run `sh distribution/macos/package-dmg.sh`
+and open `dist-v0.5`. Existing reviewed Python and NER model may be reused. Candidate
+DMG remains unnotarized and excludes runtime/model files. For an optional reviewed
+writer model already obtained locally, prepare a private pack via
+`python distribution/macos/prepare-writer-pack.py --model /path/to/local/model --output /path/to/private-pack --license-reviewed`.
+Review the model license, source revision and manifest separately; import that pack
+using Setup & Diagnostics. Use a compatible safetensors causal instruction model
+with chat template, no remote code; no named checkpoint is approved or supplied.

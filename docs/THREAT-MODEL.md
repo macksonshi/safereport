@@ -16,3 +16,22 @@ The native shell uses a per-launch ephemeral port and capability in API headers.
 
 ## v0.4 setup and distribution boundary
 Runtime setup performs no deliberate network dependency downloads: official Python.org opens only after user choice; a reviewed wheelhouse is selected locally, pinned/hash-required, binary-only/no-index, with URL/directive/duplicate requirements refused. This limits resolver behavior, not malicious Python/wheel code; local runtime and approved packs remain trusted and external. The manifest must be obtained through a trusted channel; a self-generated hash does not authenticate a publisher. Import verifies model byte equality and rejects symlinks and executable/pickle file types, avoids overwriting existing model files. The DMG is ad-hoc signed unless a maintainer supplies Developer ID credentials; DMG checksums are not publisher authentication. Session exit clears in-memory application state by process termination, but is not secure erasure. Clipboard clear is offered only for tracked unchanged current app copy, not synced clipboard history, external copies or exported files. No sensitive testimony or report data belongs in setup.
+
+## Optional reporting transformation and intake (v0.5)
+The local writer sees only the exact privacy-reviewed text after explicit approval;
+prompt injection, hallucination, translation errors and omissions remain possible.
+Generated drafts are untrusted, editable and rechecked. A human must verify every
+claim and residual clue; detection cannot establish safe disclosure. No model code
+from the hub, external inference or silent model downloads. Weights are local,
+reviewed and manifest-matched, not publisher-authenticated.
+
+A separate explicitly authorized online action transfers the approved structured
+JSON to an exact operator-entered HTTPS endpoint; native redirects are rejected.
+An IP address, time, device or traffic metadata may still identify someone. Only
+fictional test intake is implemented. Role tokens are not named accounts/MFA; DB
+is private permissions, not encryption. A shared role token, endpoint compromise,
+OS compromise, spoofing, coercion, rare circumstances, compromised host or records
+with real data mislabeled synthetic can expose sources. A category-only alert can
+still reveal sensitive context or timing, and must be restricted and independently
+reviewed. No automatic stakeholder contact or public publication. See intake runbook
+for production security and safeguarding requirements.

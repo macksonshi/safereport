@@ -19,4 +19,5 @@ jobs:
       - run: python security/test_windows.py
       - run: python security/test_desktop_service.py
       - run: python security/test_setup_runtime.py
+      - run: python security/test_intake.py
       - run: node evaluation/compare.mjs

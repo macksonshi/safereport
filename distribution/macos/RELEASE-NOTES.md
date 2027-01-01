@@ -1,8 +1,21 @@
-# SafeReport v0.4.0-alpha — macOS candidate (draft prerelease)
-A Vijana Africa initiative. Experimental, fictional reports only. No guarantee of anonymity.
+# SafeReport v0.5.0-alpha — macOS candidate (draft prerelease)
+Vijana Africa. Experimental, fictional reports only. No guarantee of anonymity.
 
-This candidate includes a native macOS app in a drag-to-Applications DMG, original icon, guided offline setup, Python 3.12 detection, local dependency/model import and manifest diagnostics. The disk image contains only the application and instructions, not Python, third-party wheels, or model weights. Existing compatible installations may be reused. New users can install Python through its official GUI installer, then import reviewed offline packs through Setup & Diagnostics.
+New: multilingual direct identifier refinements and redundant contextual warning
+suppression; exact-output residual findings; optional stricter testimony export;
+reviewed-only narrative drafting and explicit incident fields/categories for conflict,
+mining, labor and other violations; human factual review; JSON/CSV/Markdown/TXT,
+native DOCX/PDF and separately authorized HTTPS intake transfer. The optional local
+writer adapter requires a separately reviewed, compatible local model; no weights
+are packaged. The source archive includes a synthetic centralized intake service,
+private review queue, metrics, category-only approved alert feed and Congo Evidence
+staging interface. It is not a live service and does not send real stakeholder alerts.
 
-The candidate is locally/ad-hoc signed by default; not Developer ID signed or notarized. Gatekeeper may refuse a downloaded ad-hoc artifact. Do not bypass platform security. A clean-device setup and actual native workflow plus independent security and multilingual accuracy review remain required before public field distribution. No model or dependency redistribution license review is claimed. No report data should be used during setup. OS memory, clipboard and saved files may persist.
-
-Assets: architecture-specific DMG, source ZIP and SHA-256 checksums. Compare checksums through a trusted channel. Locally generated hashes prove byte equality, not publisher authenticity. Do not overwrite or publish this draft without checking build logs, architecture, clean installation, license compliance and signing/notarization.
+This architecture-specific DMG includes the native app, icon, onboarding and setup
+diagnostics. Python, AI dependency wheels and model weights remain external; reuse
+an existing compatible local environment or import reviewed packs. It is ad-hoc
+signed, not Developer ID signed/notarized; Gatekeeper may refuse a downloaded
+artifact. Do not disable platform protections. Clean-Mac verification, actual
+writer evaluation, native runtime export/HTTPS tests, independent multilingual
+privacy/security assessment, production hosting and safeguarding remain open.
+Checksums establish artifact equality, not publisher authenticity.
